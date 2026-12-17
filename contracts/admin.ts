@@ -41,6 +41,7 @@ export const productInput = z.object({
   deliveryAr: z.string().trim().max(5000),
   deliveryHe: z.string().trim().max(5000),
   active: z.boolean(),
+  outOfStock: z.boolean().default(false),
   featured: z.boolean(),
   sortOrder: z.number().int().min(0).max(100000),
 })
@@ -58,8 +59,7 @@ export const categoryInput = z.object({
 
 export const discountInput = z.object({
   id: z.number().int().positive().optional(),
-  nameAr: z.string().trim().min(1).max(255),
-  nameHe: z.string().trim().min(1).max(255),
+  name: z.string().trim().min(1).max(255),
   percent: z.number().int().min(1).max(90),
   scope: z.enum(['all', 'category', 'product']),
   categoryId: z.string().optional().nullable(),

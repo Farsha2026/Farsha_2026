@@ -67,7 +67,7 @@ const blankProduct: ProductInput = {
   rating: 5, reviews: 0, descriptionAr: '', descriptionHe: '', colors: [COLOR_PRESETS[0]], hideColorOption: false, deliveryIncluded: true,
   sizes: ['مقاس موحد'], sizesHe: ['מידה אחידה'], sizeVariants: [{ ...SIZE_PRESETS[0], price: 0 }],
   dimensionsAr: '', dimensionsHe: '', materialsAr: '', materialsHe: '', sku: '', careAr: '', careHe: '',
-  deliveryAr: '', deliveryHe: '', active: true, featured: false, sortOrder: 0,
+  deliveryAr: '', deliveryHe: '', active: true, outOfStock: false, featured: false, sortOrder: 0,
 }
 
 function Field({ label, children, wide = false }: { label: string; children: ReactNode; wide?: boolean }) {
@@ -93,7 +93,7 @@ export default function ProductEditor() {
       nameHe: editing.sizesHe[index] || size,
       price: editing.price,
     }))
-    const loaded = { ...editing, sizeVariants }
+    const loaded = { ...editing, outOfStock: editing.outOfStock ?? false, sizeVariants }
     setForm(loaded)
     setInitialForm(loaded)
   }, [editing?.id])
@@ -255,7 +255,7 @@ export default function ProductEditor() {
       <div className="admin-form-actions"><button type="button" className="admin-button secondary" onClick={resetForm} disabled={!isDirty || save.isPending}><Undo2 size={17} />تراجع عن التعديلات</button><button className="admin-button admin-save-wide" type="submit" disabled={save.isPending}>{save.isPending ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}{save.isPending ? 'جارٍ الحفظ…' : 'حفظ المنتج'}</button></div>
     </div>
 
-    <aside className="admin-editor-side"><section className="admin-panel"><div className="admin-section-heading"><h2>حالة المنتج</h2></div><label className="admin-check"><input type="checkbox" checked={form.active} onChange={(event) => update('active', event.target.checked)} /><span><strong>ظاهر في المتجر</strong><small>يمكن للزوار مشاهدته وطلبه</small></span></label><label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(event) => update('featured', event.target.checked)} /><span><strong>منتج مميز</strong><small>لاستخدامه في العروض المختارة</small></span></label><label className="admin-check"><input type="checkbox" checked={form.deliveryIncluded} onChange={(event) => update('deliveryIncluded', event.target.checked)} /><span><strong>شامل التوصيل والتركيب</strong><small>يظهر شعار التوصيل والتركيب في صفحة المنتج</small></span></label></section><section className="admin-panel admin-product-preview"><AdminImage src={form.image} alt={form.nameAr} /><span>{form.nameAr || 'اسم المنتج'}</span><strong>{formatPrice(form.price)}</strong>{form.oldPrice && <del>{formatPrice(form.oldPrice)}</del>}</section><button className="admin-button admin-save-wide" type="submit" disabled={save.isPending}><Save size={17} />حفظ ونشر التعديلات</button><button type="button" className="admin-button secondary admin-save-wide" onClick={resetForm} disabled={!isDirty || save.isPending}><Undo2 size={17} />تراجع عن التعديلات</button></aside>
+    <aside className="admin-editor-side"><section className="admin-panel"><div className="admin-section-heading"><h2>حالة المنتج</h2></div><label className="admin-field"><span>حالة المنتج</span><select value={!form.active ? 'hidden' : form.outOfStock ? 'out' : 'active'} onChange={(event) => { const value = event.target.value; setForm((current) => ({ ...current, active: value !== 'hidden', outOfStock: value === 'out' })) }}><option value="active">نشط — ظاهر ويمكن طلبه</option><option value="hidden">مخفي — لا يظهر في المتجر</option><option value="out">نفذ المخزون — ظاهر لكن لا يمكن طلبه</option></select></label><label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(event) => update('featured', event.target.checked)} /><span><strong>منتج مميز</strong><small>لاستخدامه في العروض المختارة</small></span></label><label className="admin-check"><input type="checkbox" checked={form.deliveryIncluded} onChange={(event) => update('deliveryIncluded', event.target.checked)} /><span><strong>شامل التوصيل والتركيب</strong><small>يظهر شعار التوصيل والتركيب في صفحة المنتج</small></span></label></section><section className="admin-panel admin-product-preview"><AdminImage src={form.image} alt={form.nameAr} /><span>{form.nameAr || 'اسم المنتج'}</span><strong>{formatPrice(form.price)}</strong>{form.oldPrice && <del>{formatPrice(form.oldPrice)}</del>}</section><button className="admin-button admin-save-wide" type="submit" disabled={save.isPending}><Save size={17} />حفظ ونشر التعديلات</button><button type="button" className="admin-button secondary admin-save-wide" onClick={resetForm} disabled={!isDirty || save.isPending}><Undo2 size={17} />تراجع عن التعديلات</button></aside>
     </div>
   </form>
 }

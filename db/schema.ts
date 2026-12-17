@@ -74,6 +74,7 @@ export const products = mysqlTable("products", {
   deliveryAr: text("deliveryAr").notNull(),
   deliveryHe: text("deliveryHe").notNull(),
   active: boolean("active").default(true).notNull(),
+  outOfStock: boolean("outOfStock").default(false).notNull(),
   featured: boolean("featured").default(false).notNull(),
   sortOrder: int("sortOrder").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

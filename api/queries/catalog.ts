@@ -62,6 +62,7 @@ export async function ensureCatalogSeeded() {
       deliveryAr: product.delivery,
       deliveryHe: he[product.delivery] || product.delivery,
       active: true,
+      outOfStock: false,
       featured: index < 4,
       sortOrder: index,
       createdAt: new Date(),
@@ -146,6 +147,7 @@ export async function getStorefront(): Promise<{ categories: Category[]; product
       care: product.careAr,
       delivery: product.deliveryAr,
       active: product.active,
+      outOfStock: product.outOfStock ?? false,
       featured: product.featured,
       sortOrder: product.sortOrder,
       he: {

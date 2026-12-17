@@ -16,7 +16,7 @@ export default function ProductCard({ product, showAddButton = true }: { product
         <img className="product-image product-image-main" src={product.image} alt={name} loading="lazy" />
         <img className="product-image product-image-hover" src={product.hover} alt="" loading="lazy" />
       </Link>
-      {product.badge && <span className="product-badge">{t(product.badge)}</span>}
+      {product.outOfStock ? <span className="product-badge product-stock-badge">{t('نفذ المخزون')}</span> : product.badge && <span className="product-badge">{t(product.badge)}</span>}
       {product.discountPercent ? <span className="product-discount-badge">{t('خصم {{discount}}٪', { discount: formatNumber(product.discountPercent) })}</span> : null}
       <button className={`favorite-button ${favorite ? 'is-favorite' : ''}`} onClick={() => toggleFavorite(product.id)} aria-label={t(favorite ? 'إزالة {{name}} من المفضلة' : 'إضافة {{name}} إلى المفضلة', { name })}>
         <Heart size={19} fill={favorite ? 'currentColor' : 'none'} strokeWidth={1.5} />
@@ -30,10 +30,10 @@ export default function ProductCard({ product, showAddButton = true }: { product
         <strong>{formatStorePrice(product.price)}</strong>
         {product.price > 0 && product.oldPrice && <del>{formatPrice(product.oldPrice)}</del>}
       </div>
-      {showAddButton && <button className="add-cart-button" onClick={() => addToCart(product.id, 1, product.colors[0].name, product.sizes[0])}>
+      {showAddButton && (product.outOfStock ? <button className="add-cart-button is-disabled" disabled><ShoppingBag size={17} strokeWidth={1.6} /><span>{t('نفذ المخزون')}</span></button> : <button className="add-cart-button" onClick={() => addToCart(product.id, 1, product.colors[0].name, product.sizes[0])}>
         <ShoppingBag size={17} strokeWidth={1.6} />
         <span>{t('أضف لطلبك')}</span>
-      </button>}
+      </button>)}
     </div>
   </article>
 }

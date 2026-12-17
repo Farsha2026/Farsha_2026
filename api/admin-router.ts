@@ -156,7 +156,7 @@ export const adminRouter = createRouter({
       const index = rows.findIndex((row) => row.id === id)
       if (index >= 0) rows[index] = { ...rows[index], ...values, id, updatedAt: now }
     } else {
-      rows.push({ ...values, id: nextNumericId(rows), createdAt: now, updatedAt: now } as typeof rows[number])
+      rows.push({ ...values, id: nextNumericId(rows), createdAt: now, updatedAt: now } as unknown as typeof rows[number])
     }
     await writeCollection('discounts', rows)
     return { ok: true }
@@ -171,6 +171,11 @@ export const adminRouter = createRouter({
     const index = rows.findIndex((row) => row.id === input.id)
     if (index >= 0) rows[index] = { ...rows[index], status: input.status, updatedAt: new Date() }
     await writeCollection('orders', rows)
+    return { ok: true }
+  }),
+  deleteOrder: adminQuery.input(z.object({ id: z.number().int().positive() })).mutation(async ({ input }) => {
+    const rows = await readCollection('orders')
+    await writeCollection('orders', rows.filter((row) => row.id !== input.id))
     return { ok: true }
   }),
   backup: adminQuery.query(async () => {

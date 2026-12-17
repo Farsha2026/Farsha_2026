@@ -42,6 +42,7 @@ export type Product = {
   care: string
   delivery: string
   active?: boolean
+  outOfStock?: boolean
   featured?: boolean
   sortOrder?: number
   he?: {
