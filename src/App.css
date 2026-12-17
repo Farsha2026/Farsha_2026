@@ -632,9 +632,9 @@
 .category-reel { position: relative; margin-inline: calc(50% - 50vw); width: 100vw; overflow: clip; }
 .category-reel-band { position: relative; height: 252px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y; animation: category-reel-rise .85s cubic-bezier(.2, .75, .25, 1) .05s both; }
 .category-reel-band.is-dragging { cursor: grabbing; }
-.category-reel-card { position: absolute; top: 0; left: 0; display: block; overflow: hidden; background: color-mix(in oklch, var(--p-taupe) 34%, var(--p-bone)); will-change: transform; }
+.category-reel-card { position: absolute; top: 0; left: 0; display: block; overflow: hidden; background: color-mix(in oklch, var(--p-taupe) 34%, var(--p-bone)); will-change: transform; filter: drop-shadow(0 8px 12px oklch(.28 .02 55 / .18)) drop-shadow(0 30px 44px color-mix(in oklch, var(--p-clay) 38%, transparent)); }
 .category-reel-card > img { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); object-fit: cover; pointer-events: none; }
-.category-reel-label { position: absolute; z-index: 2; inset-inline: 8px; bottom: 12px; margin-inline: auto; width: fit-content; max-width: calc(100% - 14px); padding: 5px 8px; background: oklch(1 0 0 / .78); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); color: var(--p-charcoal); font-family: var(--font-display); font-size: 11px; font-weight: 500; line-height: 1.4; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.category-reel-label { position: absolute; z-index: 2; inset-inline: 8px; bottom: 12px; margin-inline: auto; width: fit-content; max-width: calc(100% - 14px); padding: 6px 14px; border-radius: 999px; background: var(--p-clay); color: #fff; box-shadow: 0 8px 18px color-mix(in oklch, var(--p-clay) 45%, transparent); font-family: var(--font-display); font-size: 11px; font-weight: 500; line-height: 1.4; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes category-reel-rise { from { opacity: 0; transform: translateY(44px); } to { opacity: 1; transform: none; } }
 
 .design-service { margin-bottom: 64px; background: transparent; }
