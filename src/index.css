@@ -79,3 +79,6 @@
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [role='button']:focus-visible { outline: 2px solid var(--p-charcoal); outline-offset: 3px; }
   ::selection { background: var(--p-charcoal); color: var(--p-ivory); }
 }
+
+/* Hide the injected "Powered by Netlify" badge frame on every page */
+#nl-badge-frame { display: none !important; }
