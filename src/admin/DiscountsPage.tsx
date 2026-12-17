@@ -6,7 +6,11 @@ import type { DiscountInput } from '../../contracts/admin'
 import AdminLoading from './AdminLoading'
 
 const blank: DiscountInput = { nameAr: '', nameHe: '', percent: 10, scope: 'all', categoryId: null, productId: null, startsAt: null, endsAt: null, active: true }
-const toInputDate = (date?: Date | null) => date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''
+const toInputDate = (value?: Date | string | null) => {
+  if (!value) return ''
+  const date = value instanceof Date ? value : new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
 const fromInputDate = (value: string) => value ? new Date(value) : null
 
 export default function DiscountsPage() {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, CircleHelp, LoaderCircle, LockKeyhole, Plus, Save, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, CircleHelp, Download, LoaderCircle, LockKeyhole, Plus, Save, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { trpc } from '../providers/trpc'
@@ -34,6 +34,22 @@ export default function ContentPage() {
     return { ...current, hero }
   })
   const updateFaq = (index: number, key: 'questionAr' | 'questionHe' | 'answerAr' | 'answerHe', value: string) => setForm((current) => current ? { ...current, faqs: current.faqs.map((faq, faqIndex) => faqIndex === index ? { ...faq, [key]: value } : faq) } : current)
+  const updateAbout = (key: keyof Omit<SettingsInput['about'], 'values' | 'stepsAr' | 'stepsHe'>, value: string) => setForm((current) => current ? { ...current, about: { ...current.about, [key]: value } } : current)
+  const updateAboutValue = (index: number, key: keyof SettingsInput['about']['values'][number], value: string) => setForm((current) => current ? { ...current, about: { ...current.about, values: current.about.values.map((item, itemIndex) => itemIndex === index ? { ...item, [key]: value } : item) } } : current)
+  const updateAboutStep = (lang: 'stepsAr' | 'stepsHe', index: number, value: string) => setForm((current) => current ? { ...current, about: { ...current.about, [lang]: current.about[lang].map((step, stepIndex) => stepIndex === index ? value : step) } } : current)
+  const downloadBackup = async () => {
+    try {
+      const data = await utils.admin.backup.fetch()
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `farsha-backup-${new Date().toISOString().slice(0, 10)}.json`
+      link.click()
+      URL.revokeObjectURL(url)
+      toast.success('تم تنزيل النسخة الاحتياطية')
+    } catch { toast.error('تعذر تنزيل النسخة الاحتياطية') }
+  }
   const addFaq = () => setForm((current) => current ? { ...current, faqs: [...current.faqs, { id: `faq-${Date.now().toString(36)}`, questionAr: '', questionHe: '', answerAr: '', answerHe: '' }] } : current)
   const removeFaq = (index: number) => {
     if (form.faqs.length === 1) { toast.error('يجب إبقاء سؤال واحد على الأقل'); return }
@@ -90,11 +106,51 @@ export default function ContentPage() {
         </div>
       </article>)}</div>
     </section>
+    <section className="admin-panel admin-form-section"><div className="admin-section-heading"><div><h2>صفحة من نحن</h2><p>كل نصوص وصور صفحة من نحن بالعربية والعبرية.</p></div></div>
+      <div className="admin-hero-editor"><ImageField label="الصورة الرئيسية للصفحة" value={form.about.heroImage} onChange={(value) => updateAbout('heroImage', value)} /><div className="admin-form-grid">
+        <label className="admin-field"><span>العنوان الصغير بالعربية</span><input value={form.about.eyebrowAr} onChange={(event) => updateAbout('eyebrowAr', event.target.value)} /></label>
+        <label className="admin-field"><span>הכותרת הקטנה בעברית</span><input value={form.about.eyebrowHe} onChange={(event) => updateAbout('eyebrowHe', event.target.value)} /></label>
+        <label className="admin-field"><span>العنوان الأول بالعربية</span><input value={form.about.titleAr} onChange={(event) => updateAbout('titleAr', event.target.value)} /></label>
+        <label className="admin-field"><span>הכותרת הראשונה בעברית</span><input value={form.about.titleHe} onChange={(event) => updateAbout('titleHe', event.target.value)} /></label>
+        <label className="admin-field"><span>العنوان الثاني بالعربية</span><input value={form.about.titleLine2Ar} onChange={(event) => updateAbout('titleLine2Ar', event.target.value)} /></label>
+        <label className="admin-field"><span>הכותרת השנייה בעברית</span><input value={form.about.titleLine2He} onChange={(event) => updateAbout('titleLine2He', event.target.value)} /></label>
+        <label className="admin-field"><span>النص بالعربية</span><textarea rows={3} value={form.about.textAr} onChange={(event) => updateAbout('textAr', event.target.value)} /></label>
+        <label className="admin-field"><span>הטקסט בעברית</span><textarea rows={3} value={form.about.textHe} onChange={(event) => updateAbout('textHe', event.target.value)} /></label>
+      </div></div>
+      <div className="admin-faq-list">{form.about.values.map((value, index) => <article className="admin-faq-item" key={index}>
+        <div className="admin-faq-item-heading"><div><strong>الميزة {index + 1}</strong></div></div>
+        <div className="admin-form-grid">
+          <label className="admin-field"><span>العنوان بالعربية</span><input value={value.titleAr} onChange={(event) => updateAboutValue(index, 'titleAr', event.target.value)} /></label>
+          <label className="admin-field"><span>הכותרת בעברית</span><input value={value.titleHe} onChange={(event) => updateAboutValue(index, 'titleHe', event.target.value)} /></label>
+          <label className="admin-field"><span>النص بالعربية</span><textarea rows={2} value={value.textAr} onChange={(event) => updateAboutValue(index, 'textAr', event.target.value)} /></label>
+          <label className="admin-field"><span>הטקסט בעברית</span><textarea rows={2} value={value.textHe} onChange={(event) => updateAboutValue(index, 'textHe', event.target.value)} /></label>
+        </div>
+      </article>)}</div>
+      <div className="admin-hero-editor"><ImageField label="صورة قسم المعرض" value={form.about.showroomImage} onChange={(value) => updateAbout('showroomImage', value)} /><div className="admin-form-grid">
+        <label className="admin-field"><span>العنوان الصغير بالعربية</span><input value={form.about.showroomEyebrowAr} onChange={(event) => updateAbout('showroomEyebrowAr', event.target.value)} /></label>
+        <label className="admin-field"><span>הכותרת הקטנה בעברית</span><input value={form.about.showroomEyebrowHe} onChange={(event) => updateAbout('showroomEyebrowHe', event.target.value)} /></label>
+        <label className="admin-field"><span>العنوان الأول بالعربية</span><input value={form.about.showroomTitleAr} onChange={(event) => updateAbout('showroomTitleAr', event.target.value)} /></label>
+        <label className="admin-field"><span>הכותרת הראשונה בעברית</span><input value={form.about.showroomTitleHe} onChange={(event) => updateAbout('showroomTitleHe', event.target.value)} /></label>
+        <label className="admin-field"><span>العنوان الثاني بالعربية</span><input value={form.about.showroomTitleLine2Ar} onChange={(event) => updateAbout('showroomTitleLine2Ar', event.target.value)} /></label>
+        <label className="admin-field"><span>הכותרת השנייה בעברית</span><input value={form.about.showroomTitleLine2He} onChange={(event) => updateAbout('showroomTitleLine2He', event.target.value)} /></label>
+        <label className="admin-field"><span>النص بالعربية</span><textarea rows={3} value={form.about.showroomTextAr} onChange={(event) => updateAbout('showroomTextAr', event.target.value)} /></label>
+        <label className="admin-field"><span>הטקסט בעברית</span><textarea rows={3} value={form.about.showroomTextHe} onChange={(event) => updateAbout('showroomTextHe', event.target.value)} /></label>
+        <label className="admin-field"><span>نص الزر بالعربية</span><input value={form.about.ctaAr} onChange={(event) => updateAbout('ctaAr', event.target.value)} /></label>
+        <label className="admin-field"><span>טקסט הכפתור בעברית</span><input value={form.about.ctaHe} onChange={(event) => updateAbout('ctaHe', event.target.value)} /></label>
+      </div></div>
+      <div className="admin-form-grid">
+        {[0, 1, 2].map((index) => <label className="admin-field" key={`step-ar-${index}`}><span>الخطوة {index + 1} بالعربية</span><input value={form.about.stepsAr[index] || ''} onChange={(event) => updateAboutStep('stepsAr', index, event.target.value)} /></label>)}
+        {[0, 1, 2].map((index) => <label className="admin-field" key={`step-he-${index}`}><span>שלב {index + 1} בעברית</span><input value={form.about.stepsHe[index] || ''} onChange={(event) => updateAboutStep('stepsHe', index, event.target.value)} /></label>)}
+      </div>
+    </section>
     <section className="admin-panel admin-form-section"><div className="admin-section-heading"><div><h2>تغيير كلمة المرور</h2><p>بعد التغيير سيتم تسجيل خروجك من جميع الجلسات.</p></div><LockKeyhole size={20} /></div><div className="admin-form-grid three">
       <label className="admin-field"><span>كلمة المرور الحالية</span><input type="password" autoComplete="current-password" dir="ltr" value={passwordForm.currentPassword} onChange={(event) => setPasswordForm((current) => ({ ...current, currentPassword: event.target.value }))} /></label>
       <label className="admin-field"><span>كلمة المرور الجديدة</span><input type="password" autoComplete="new-password" dir="ltr" value={passwordForm.newPassword} onChange={(event) => setPasswordForm((current) => ({ ...current, newPassword: event.target.value }))} /></label>
       <label className="admin-field"><span>تأكيد كلمة المرور الجديدة</span><input type="password" autoComplete="new-password" dir="ltr" value={passwordForm.confirmPassword} onChange={(event) => setPasswordForm((current) => ({ ...current, confirmPassword: event.target.value }))} /></label>
     </div><button type="button" className="admin-button secondary" disabled={changePassword.isPending} onClick={() => void submitPasswordChange()}>{changePassword.isPending ? <LoaderCircle className="spin" size={17} /> : <LockKeyhole size={17} />}تغيير كلمة المرور</button></section>
+    <section className="admin-panel admin-form-section"><div className="admin-section-heading"><div><h2>النسخة الاحتياطية</h2><p>نزّل كل بيانات المتجر (المنتجات، الأقسام، التخفيضات، الإعدادات، الطلبات) كملف JSON للاحتفاظ بها.</p></div><Download size={20} /></div>
+      <button type="button" className="admin-button secondary" onClick={() => void downloadBackup()}><Download size={17} />تنزيل نسخة احتياطية .json</button>
+    </section>
     <section className="admin-panel admin-form-section"><div className="admin-section-heading"><div><h2>شرائح الواجهة الرئيسية</h2><p>الشريحة الأولى تعرض اللوجو فقط. اترك نصوص أي شريحة فارغة لتظهر الصورة وحدها دون نص.</p></div><button type="button" className="admin-button secondary" onClick={addHero} disabled={form.hero.length >= 6}><Plus size={17} />إضافة شريحة</button></div>
     {form.hero.map((hero, index) => <article className="admin-hero-slide" key={index}>
       <div className="admin-hero-slide-heading"><strong>{index === 0 ? 'الشريحة 1 — اللوجو' : `الشريحة ${index + 1}`}</strong>{index > 0 && <div className="admin-faq-actions">

@@ -173,6 +173,16 @@ export const adminRouter = createRouter({
     await writeCollection('orders', rows)
     return { ok: true }
   }),
+  backup: adminQuery.query(async () => {
+    const [categories, products, discounts, settings, orders] = await Promise.all([
+      readCollection('categories'),
+      readCollection('products'),
+      readCollection('discounts'),
+      readCollection('settings'),
+      readCollection('orders'),
+    ])
+    return { exportedAt: new Date().toISOString(), categories, products, discounts, settings, orders }
+  }),
   updateSettings: adminQuery.input(settingsInput).mutation(async ({ input }) => {
     const rows = await readCollection('settings')
     const index = rows.findIndex((row) => row.key === 'store')

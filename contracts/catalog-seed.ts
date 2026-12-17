@@ -21,6 +21,7 @@ export type Product = {
   categoryId: string
   price: number
   oldPrice?: number
+  discountPercent?: number
   pricePrefix?: string
   image: string
   hover: string
@@ -154,10 +155,74 @@ export type FaqSetting = {
   answerHe: string
 }
 
+export type AboutValueSetting = {
+  titleAr: string
+  titleHe: string
+  textAr: string
+  textHe: string
+}
+
+export type AboutSettings = {
+  heroImage: string
+  eyebrowAr: string
+  eyebrowHe: string
+  titleAr: string
+  titleLine2Ar: string
+  titleHe: string
+  titleLine2He: string
+  textAr: string
+  textHe: string
+  values: AboutValueSetting[]
+  showroomImage: string
+  showroomEyebrowAr: string
+  showroomEyebrowHe: string
+  showroomTitleAr: string
+  showroomTitleLine2Ar: string
+  showroomTitleHe: string
+  showroomTitleLine2He: string
+  showroomTextAr: string
+  showroomTextHe: string
+  stepsAr: string[]
+  stepsHe: string[]
+  ctaAr: string
+  ctaHe: string
+}
+
 export type StoreSettings = {
   contact: typeof CONTACT
   hero: HeroSetting[]
   faqs: FaqSetting[]
+  about: AboutSettings
+}
+
+export const DEFAULT_ABOUT: AboutSettings = {
+  heroImage: '/images/living-neutral.webp',
+  eyebrowAr: 'عن فرشة',
+  eyebrowHe: 'על פרשה',
+  titleAr: 'نصنع أثاثاً',
+  titleLine2Ar: 'من تفاصيل حياتك.',
+  titleHe: 'אנחנו יוצרים רהיטים',
+  titleLine2He: 'מתוך פרטי החיים שלכם.',
+  textAr: 'فرشة هي طريقة أكثر هدوءاً ووضوحاً لاختيار الأثاث: تصميم جميل، خامات مفهومة، ومقاسات تراعي بيتك الحقيقي.',
+  textHe: 'פרשה היא דרך רגועה וברורה יותר לבחור רהיטים: עיצוב יפה, חומרים מוכרים ומידות שמתאימות לבית האמיתי שלכם.',
+  values: [
+    { titleAr: 'مساحتك أولاً', titleHe: 'החלל שלכם קודם', textAr: 'لا نبدأ من كتالوج جاهز فقط؛ نبدأ من المقاسات والحركة والاستخدام اليومي.', textHe: 'אנחנו לא מתחילים רק מקטלוג מוכן; אנחנו מתחילים במידות, בתנועה ובשימוש היומיומי.' },
+    { titleAr: 'راحة يمكن الشعور بها', titleHe: 'נוחות שמרגישים', textAr: 'نوازن بين الشكل، عمق الجلسة، مرونة الإسفنج وملمس القماش.', textHe: 'אנחנו מאזנים בין צורה, עומק הישיבה, גמישות הספוג ומגע הבד.' },
+    { titleAr: 'تفاصيل بلا مفاجآت', titleHe: 'פרטים ללא הפתעות', textAr: 'نوضح الخامة واللون والسعر والمدة قبل التنفيذ، ونبقيك على اطلاع.', textHe: 'אנחנו מבהירים את החומר, הצבע, המחיר ומשך הזמן לפני הייצור ומעדכנים לאורך הדרך.' },
+  ],
+  showroomImage: '/images/banner-closet.webp',
+  showroomEyebrowAr: 'من المعاينة إلى التركيب',
+  showroomEyebrowHe: 'מהמדידה ועד ההרכבה',
+  showroomTitleAr: 'اختيارك يبدأ',
+  showroomTitleLine2Ar: 'بلمسة حقيقية.',
+  showroomTitleHe: 'הבחירה שלכם מתחילה',
+  showroomTitleLine2He: 'במגע אמיתי.',
+  showroomTextAr: 'أرسل صورة المساحة والمقاسات المتاحة، وسنساعدك في ترتيب الخطوة التالية: اختيار المنتج، ضبط المقاس، ثم اعتماد الخامة واللون.',
+  showroomTextHe: 'שלחו תמונה של החלל והמידות הקיימות ונעזור לכם בשלבים הבאים: בחירת המוצר, התאמת המידות ואישור החומר והצבע.',
+  stepsAr: ['شاركنا المساحة واحتياجك.', 'اعتمد التصميم والخامات.', 'تابع التنفيذ ونسّق التسليم.'],
+  stepsHe: ['שתפו אותנו בחלל ובצרכים שלכם.', 'אשרו את העיצוב והחומרים.', 'עקבו אחר הייצור ותאמו את המסירה.'],
+  ctaAr: 'ابدأ الاستشارة',
+  ctaHe: 'התחילו ייעוץ',
 }
 
 export const DEFAULT_FAQS: FaqSetting[] = [
@@ -176,6 +241,7 @@ const blankHeroSlide: HeroSetting = {
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   contact: CONTACT,
+  about: DEFAULT_ABOUT,
   hero: [
     { ...blankHeroSlide },
     { image: '/images/hero-delivery.webp', titleAr: 'التوصيل والتركيب', titleLine2Ar: 'علينا', titleHe: 'משלוח והרכבה', titleLine2He: 'עלינו', textAr: 'من مشغلنا إلى بيتك، بعناية تليق بكل قطعة.', textHe: 'מהסדנה שלנו לבית שלכם, בטיפול שמתאים לכל פריט.', ctaAr: 'اكتشف المجموعة', ctaHe: 'גלו את הקולקציה', link: '/category/all' },
@@ -202,10 +268,23 @@ function normalizeHero(value?: HeroSetting[] | null): HeroSetting[] {
   return hero
 }
 
+function normalizeAbout(value?: Partial<AboutSettings> | null): AboutSettings {
+  const base = DEFAULT_ABOUT
+  if (!value) return base
+  return {
+    ...base,
+    ...value,
+    values: base.values.map((item, index) => ({ ...item, ...value.values?.[index] })),
+    stepsAr: base.stepsAr.map((step, index) => value.stepsAr?.[index] ?? step),
+    stepsHe: base.stepsHe.map((step, index) => value.stepsHe?.[index] ?? step),
+  }
+}
+
 export function normalizeSettings(value?: Partial<StoreSettings> | null): StoreSettings {
   return {
     contact: { ...DEFAULT_SETTINGS.contact, ...value?.contact },
     hero: normalizeHero(value?.hero),
     faqs: Array.isArray(value?.faqs) ? value.faqs : DEFAULT_SETTINGS.faqs,
+    about: normalizeAbout(value?.about),
   }
 }

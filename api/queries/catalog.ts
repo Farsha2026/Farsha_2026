@@ -125,6 +125,7 @@ export async function getStorefront(): Promise<{ categories: Category[]; product
       categoryId: product.categoryId,
       price,
       oldPrice: oldPrice || undefined,
+      discountPercent: percent || undefined,
       pricePrefix: product.pricePrefixAr || undefined,
       image: product.image,
       hover: product.hover,
@@ -175,6 +176,8 @@ export async function getStorefront(): Promise<{ categories: Category[]; product
     ...mappedCategories.map((category) => category.image),
     ...mappedProducts.flatMap((product) => [product.image, product.hover, ...product.gallery]),
     ...storeSettings.hero.map((hero) => hero.image),
+    storeSettings.about.heroImage,
+    storeSettings.about.showroomImage,
   ]
   const urls = await resolveImageMap(imageValues)
   const resolve = (value: string) => urls.get(value) || value
@@ -185,6 +188,8 @@ export async function getStorefront(): Promise<{ categories: Category[]; product
     product.gallery = product.gallery.map(resolve)
   })
   storeSettings.hero.forEach((hero) => { hero.image = resolve(hero.image) })
+  storeSettings.about.heroImage = resolve(storeSettings.about.heroImage)
+  storeSettings.about.showroomImage = resolve(storeSettings.about.showroomImage)
 
   return { categories: mappedCategories, products: mappedProducts, settings: storeSettings }
 }

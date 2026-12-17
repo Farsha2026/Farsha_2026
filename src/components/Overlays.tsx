@@ -73,13 +73,6 @@ export default function Overlays() {
           <Link to="/about" onClick={closeAll}>{t('من نحن')} <ArrowLeft size={17} /></Link>
           <Link to="/" state={{ scrollTo: 'faq' }} onClick={closeAll}>{t('الأسئلة الشائعة')} <ArrowLeft size={17} /></Link>
         </nav>
-        <div className="drawer-language">
-          <span>{t('لغة الموقع')}</span>
-          <div role="group" aria-label={t('لغة الموقع')}>
-            <button className={i18n.resolvedLanguage !== 'he' ? 'active' : ''} onClick={() => i18n.changeLanguage('ar')} aria-pressed={i18n.resolvedLanguage !== 'he'}>العربية</button>
-            <button className={i18n.resolvedLanguage === 'he' ? 'active' : ''} onClick={() => i18n.changeLanguage('he')} aria-pressed={i18n.resolvedLanguage === 'he'}>עברית</button>
-          </div>
-        </div>
         <div className="drawer-note"><span>{t('تفصيل حسب الطلب')}</span><span>{t('الطلب والتأكيد عبر واتساب')}</span></div>
         <div className="drawer-social">
           <a href={whatsappLink(t('مرحباً فرشة، أريد الاستفسار عن الأثاث.'), settings.contact.whatsappNumber)} target="_blank" rel="noreferrer"><WhatsAppIcon size={19} />{t('واتساب')}</a>

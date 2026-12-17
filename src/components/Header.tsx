@@ -24,7 +24,6 @@ export default function Header() {
       <div className="header-side header-start">
         <button className="header-action menu-trigger" onClick={() => setMenuOpen(true)} aria-label={t('فتح القائمة')}>
           <Menu size={24} strokeWidth={1.5} />
-          <span className="menu-word">{t('القائمة')}</span>
         </button>
         <button className="header-action mobile-account" onClick={() => setFavoritesOpen(true)} aria-label={t('فتح المفضلة')}>
           <Heart size={22} strokeWidth={1.5} />

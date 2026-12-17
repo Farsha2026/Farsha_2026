@@ -44,7 +44,9 @@ const useBlobs = Boolean(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEX
 const blobsBackend: Backend = {
   async read(name) {
     const store = getStore('farsha-data')
-    const value = await store.get(`collections/${name}`, { type: 'json' })
+    const raw = await store.get(`collections/${name}`, { type: 'text' })
+    if (!raw) return null
+    const value = JSON.parse(raw, reviveDates)
     return Array.isArray(value) ? value : null
   },
   async write(name, rows) {

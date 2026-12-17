@@ -1,7 +1,7 @@
 import { Heart, ShoppingBag } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { formatPrice, formatStorePrice, type Product } from '../data'
+import { formatNumber, formatPrice, formatStorePrice, type Product } from '../data'
 import { useStore } from '../store'
 
 export default function ProductCard({ product, showAddButton = true }: { product: Product; showAddButton?: boolean }) {
@@ -17,6 +17,7 @@ export default function ProductCard({ product, showAddButton = true }: { product
         <img className="product-image product-image-hover" src={product.hover} alt="" loading="lazy" />
       </Link>
       {product.badge && <span className="product-badge">{t(product.badge)}</span>}
+      {product.discountPercent ? <span className="product-discount-badge">{t('خصم {{discount}}٪', { discount: formatNumber(product.discountPercent) })}</span> : null}
       <button className={`favorite-button ${favorite ? 'is-favorite' : ''}`} onClick={() => toggleFavorite(product.id)} aria-label={t(favorite ? 'إزالة {{name}} من المفضلة' : 'إضافة {{name}} إلى المفضلة', { name })}>
         <Heart size={19} fill={favorite ? 'currentColor' : 'none'} strokeWidth={1.5} />
       </button>
