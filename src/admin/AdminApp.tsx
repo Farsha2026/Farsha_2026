@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes } from 'react-router'
 import { Toaster } from 'sonner'
 import { LayoutDashboard, Package, Tags, Percent, ClipboardList, Images, Settings, Store, Menu, X, LogOut, ExternalLink } from 'lucide-react'
@@ -24,11 +24,13 @@ const navigation = [
 ]
 
 export default function AdminApp() {
-  const { user, isLoading, isAuthenticated, logout } = useAuth()
+  const { user, isLoading, isAuthenticated, logout } = useAuth({ pollSession: true })
   const [menuOpen, setMenuOpen] = useState(false)
+  const wasAuthenticated = useRef(false)
+  useEffect(() => { if (isAuthenticated) wasAuthenticated.current = true }, [isAuthenticated])
 
   if (isLoading) return <div className="admin-loading"><img src="/images/farsha-logo.png" alt="فرشة" /><span>جارٍ تحميل لوحة التحكم…</span></div>
-  if (!isAuthenticated) return <Navigate to="/admin-login" replace />
+  if (!isAuthenticated) return <Navigate to="/admin-login" state={wasAuthenticated.current ? { kicked: true } : undefined} replace />
   if (user?.role !== 'admin') return <div className="admin-loading"><h1>هذه المنطقة مخصصة لمالك المتجر</h1><p>الحساب الحالي لا يملك صلاحية الإدارة.</p><button className="admin-button secondary" onClick={logout}><LogOut size={17} />تسجيل الخروج</button></div>
 
   return <div className="admin-app" dir="rtl">

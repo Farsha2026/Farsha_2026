@@ -125,6 +125,20 @@
   line-height: 1.8;
 }
 .admin-login-security svg { flex: 0 0 auto; margin-top: 2px; }
+.admin-login-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--p-clay) 10%, #fff);
+  border: 1px solid color-mix(in oklch, var(--p-clay) 35%, #fff);
+  color: var(--p-walnut, #5c4633);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.admin-login-notice svg { flex: 0 0 auto; margin-top: 3px; color: var(--p-clay); }
 .admin-login-footer { margin: 20px 0 0; position: relative; color: var(--p-taupe); font-size: 11px; }
 .admin-login-page button:focus-visible, .admin-login-page a:focus-visible { outline: 2px solid var(--p-taupe); outline-offset: 3px; }
 @media (max-width: 600px) {

@@ -6,11 +6,15 @@ import { LOGIN_PATH } from "@/const";
 type UseAuthOptions = {
   redirectOnUnauthenticated?: boolean;
   redirectPath?: string;
+  pollSession?: boolean;
 };
 
 export function useAuth(options?: UseAuthOptions) {
-  const { redirectOnUnauthenticated = false, redirectPath = LOGIN_PATH } =
-    options ?? {};
+  const {
+    redirectOnUnauthenticated = false,
+    redirectPath = LOGIN_PATH,
+    pollSession = false,
+  } = options ?? {};
 
   const navigate = useNavigate();
 
@@ -24,6 +28,9 @@ export function useAuth(options?: UseAuthOptions) {
   } = trpc.auth.me.useQuery(undefined, {
     staleTime: 1000 * 60 * 5,
     retry: false,
+    // Single-session enforcement: an open admin panel revalidates its session
+    // periodically so a sign-in from another device kicks this one promptly.
+    refetchInterval: pollSession ? 1000 * 30 : false,
   });
 
   const logoutMutation = trpc.auth.logout.useMutation({

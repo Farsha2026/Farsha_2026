@@ -81,7 +81,9 @@ export async function loginWithPassword(username: string, password: string, head
   const token = randomBytes(36).toString('base64url')
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000)
   const sessions = await readCollection('sessions')
-  const active = sessions.filter((session) => new Date(session.expiresAt) > new Date())
+  // Single active session per admin: signing in on a new device invalidates
+  // every other session belonging to this user.
+  const active = sessions.filter((session) => new Date(session.expiresAt) > new Date() && session.userId !== user.id)
   const now = new Date()
   active.push({ id: nextNumericId(active), tokenHash: tokenHash(token), userId: user.id, expiresAt, createdAt: now })
   await writeCollection('sessions', active)
