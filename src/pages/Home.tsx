@@ -268,7 +268,7 @@ export default function Home() {
       <h2 className="sr-only" id="products-title">{t('منتجات فرشة')}</h2>
       <div className="product-tabs" role="tablist" aria-label={t('تصفية المنتجات')}>
         <button role="tab" aria-selected={tab === 'all'} className={tab === 'all' ? 'active' : ''} onClick={() => setTab('all')}>{t('أحدث المنتجات')}</button>
-        {categories.map((category) => <button key={category.id} role="tab" aria-selected={tab === category.id} className={tab === category.id ? 'active' : ''} onClick={() => setTab(category.id)}>{category.name}</button>)}
+        {categories.map((category) => <button key={category.id} role="tab" aria-selected={tab === category.id} className={tab === category.id ? 'active' : ''} onClick={() => setTab(category.id)}>{t(category.name)}</button>)}
       </div>
       <div className="products-grid" role="tabpanel">{filtered.map((product) => <ProductCard key={product.id} product={product} showAddButton={false} />)}</div>
       <div className="section-more"><Link to={tab === 'all' ? '/category/all' : `/category/${tab}`}>{t('عرض كل المنتجات')} <ArrowLeft size={17} /></Link></div>
