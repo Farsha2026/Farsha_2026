@@ -104,6 +104,10 @@ export const settingsInput = z.object({
     nameHe: z.string().trim().max(80),
     value: z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, 'اللون يجب أن يكون بصيغة hex مثل #A89780'),
   })).max(200).default([]),
+  saleSection: z.object({
+    visible: z.boolean().default(false),
+    productIds: z.array(z.string().trim().min(1).max(64)).max(60).default([]),
+  }).default({ visible: false, productIds: [] }),
   about: z.object({
     heroImage: z.string().trim().min(1).max(1000),
     eyebrowAr: z.string().trim().max(255),

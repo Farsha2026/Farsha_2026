@@ -41,14 +41,39 @@ export default function Home() {
     link: hero.link,
   }))
   const filtered = (tab === 'all' ? products : tab === 'rugs' ? products.filter((product) => product.categoryId.startsWith('rugs-')) : products.filter((product) => product.categoryId === tab)).slice(0, tab === 'all' ? 8 : 12)
-  const saleProducts = products.filter((product) => product.discountPercent)
-  const saleLoop = saleProducts.length ? Array.from({ length: Math.max(2, Math.ceil(8 / saleProducts.length)) }).flatMap(() => saleProducts) : []
+  const saleSection = settings.saleSection
+  const saleProducts = saleSection?.visible ? (saleSection.productIds || []).map((id) => products.find((product) => product.id === id)).filter((product): product is typeof products[number] => Boolean(product)) : []
+  const saleTrackRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = setInterval(() => setSlide((current) => (current + 1) % heroSlides.length), 6500)
     return () => clearInterval(timer)
   }, [])
+
+  useEffect(() => {
+    const track = saleTrackRef.current
+    if (!track || saleProducts.length < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let paused = false
+    let resumeTimer = 0
+    const pause = () => { paused = true; window.clearTimeout(resumeTimer); resumeTimer = window.setTimeout(() => { paused = false }, 5000) }
+    track.addEventListener('pointerdown', pause, { passive: true })
+    track.addEventListener('wheel', pause, { passive: true })
+    const timer = window.setInterval(() => {
+      if (paused || !document.contains(track)) return
+      const styles = getComputedStyle(track)
+      const dir = styles.direction === 'rtl' ? -1 : 1
+      const gap = parseFloat(styles.columnGap || '22') || 22
+      const first = track.querySelector<HTMLElement>('.sale-item')
+      const step = (first ? first.offsetWidth : 300) + gap
+      const max = track.scrollWidth - track.clientWidth - 8
+      const atEnd = dir === 1 ? track.scrollLeft >= max : track.scrollLeft <= -max
+      if (atEnd) track.scrollTo({ left: 0, behavior: 'smooth' })
+      else track.scrollBy({ left: dir * step, behavior: 'smooth' })
+    }, 4200)
+    return () => { window.clearInterval(timer); window.clearTimeout(resumeTimer); track.removeEventListener('pointerdown', pause); track.removeEventListener('wheel', pause) }
+  }, [saleProducts.length])
 
   useEffect(() => {
     if (!galleryPlaying) return
@@ -239,14 +264,12 @@ export default function Home() {
 
     {saleProducts.length > 0 && <section className="sale-section" data-reveal aria-labelledby="sale-title">
       <div className="section-heading sale-heading container-wide">
-        <div><h2 id="sale-title">{t('تخفيضات')}</h2><p>{t('قطع مختارة بأسعار مخفّضة — لفترة محدودة.')}</p></div>
+        <div><h2 id="sale-title">{t('تخفيضات خاصة')}</h2><p>{t('قطع مختارة بأسعار مخفّضة — لفترة محدودة.')}</p></div>
       </div>
-      <div className="sale-marquee" dir="ltr">
-        <div className="sale-marquee-track">
-          {[...saleLoop, ...saleLoop].map((product, index) => <div className="sale-marquee-item" key={`${product.id}-${index}`} aria-hidden={index >= saleLoop.length || undefined} inert={index >= saleLoop.length || undefined}>
-            <ProductCard product={product} showAddButton={false} />
-          </div>)}
-        </div>
+      <div className="sale-track" ref={saleTrackRef}>
+        {saleProducts.map((product) => <div className="sale-item" key={product.id}>
+          <ProductCard product={product} showAddButton={false} />
+        </div>)}
       </div>
     </section>}
 

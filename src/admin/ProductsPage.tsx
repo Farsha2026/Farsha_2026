@@ -11,7 +11,9 @@ import AdminImage from './AdminImage'
 import AdminLoading from './AdminLoading'
 import SortableRow from './SortableRow'
 
-type Draft = { nameAr: string; nameHe: string; price: string; categoryId: string; badgeAr: string }
+type Draft = { nameAr: string; nameHe: string; price: string; categoryId: string }
+
+const BADGE_PRESETS = ['وصول جديد', 'عرض خاص', 'جديد', 'الأكثر طلباً', 'قطعة مميزة', 'تفصيل حسب الطلب']
 
 const statusOf = (product: ProductRow) => !product.active ? 'hidden' : (product.outOfStock ? 'out' : 'active')
 const statusLabels: Record<string, string> = { active: 'نشط', hidden: 'مخفي', out: 'نفذ المخزون' }
@@ -47,7 +49,7 @@ export default function ProductsPage() {
 
   useEffect(() => { if (productsQuery.data) setOrdered(productsQuery.data) }, [productsQuery.data])
 
-  const badgeOptions = useMemo(() => [...new Set(ordered.map((product) => (product.badgeAr || '').trim()).filter(Boolean))].sort(), [ordered])
+  const badgeOptions = useMemo(() => [...new Set([...ordered.map((product) => (product.badgeAr || '').trim()).filter(Boolean), ...BADGE_PRESETS])].sort(), [ordered])
   const products = useMemo(() => ordered.filter((product) => {
     const matchesSearch = `${product.nameAr} ${product.nameHe} ${product.sku}`.toLowerCase().includes(search.trim().toLowerCase())
     const matchesBadge = badgeFilter === 'all' || (badgeFilter === 'none' ? !product.badgeAr : (product.badgeAr || '') === badgeFilter)
@@ -56,11 +58,11 @@ export default function ProductsPage() {
   const filtersActive = Boolean(search.trim() || category !== 'all' || status !== 'all' || badgeFilter !== 'all')
   const sortingDisabled = filtersActive || reorder.isPending
 
-  const draftOf = (product: ProductRow): Draft => drafts[product.id] || { nameAr: product.nameAr, nameHe: product.nameHe, price: String(product.price), categoryId: product.categoryId, badgeAr: product.badgeAr || '' }
+  const draftOf = (product: ProductRow): Draft => drafts[product.id] || { nameAr: product.nameAr, nameHe: product.nameHe, price: String(product.price), categoryId: product.categoryId }
   const setDraft = (id: string, patch: Partial<Draft>) => setDrafts((current) => {
-    const base = current[id] || { nameAr: '', nameHe: '', price: '', categoryId: '', badgeAr: '' }
+    const base = current[id] || { nameAr: '', nameHe: '', price: '', categoryId: '' }
     const source = ordered.find((product) => product.id === id)
-    const initial: Draft = current[id] || (source ? { nameAr: source.nameAr, nameHe: source.nameHe, price: String(source.price), categoryId: source.categoryId, badgeAr: source.badgeAr || '' } : base)
+    const initial: Draft = current[id] || (source ? { nameAr: source.nameAr, nameHe: source.nameHe, price: String(source.price), categoryId: source.categoryId } : base)
     return { ...current, [id]: { ...initial, ...patch } }
   })
 
@@ -90,23 +92,22 @@ export default function ProductsPage() {
     upsert.mutate({ ...product, sizeVariants, ...next })
   }
 
-  const commitBadge = async (product: ProductRow) => {
-    const value = draftOf(product).badgeAr.trim()
+  const changeBadge = async (product: ProductRow, value: string) => {
     const currentBadge = (product.badgeAr || '').trim()
-    if (value === currentBadge) {
-      setDrafts((current) => { const next = { ...current }; delete next[product.id]; return next })
-      return
-    }
+    if (value === currentBadge) return
     let badgeHe: string | null = null
     if (value) {
-      try {
-        const result = await translate.mutateAsync({ texts: [value], direction: 'ar-he' })
-        badgeHe = result.texts[0]?.trim() || value
-      } catch { badgeHe = value }
+      const known = ordered.find((item) => (item.badgeAr || '').trim() === value && item.badgeHe)
+      if (known) badgeHe = known.badgeHe
+      else {
+        try {
+          const result = await translate.mutateAsync({ texts: [value], direction: 'ar-he' })
+          badgeHe = result.texts[0]?.trim() || value
+        } catch { badgeHe = value }
+      }
     }
     const sizeVariants = product.sizeVariants?.length ? product.sizeVariants : product.sizes.map((size, index) => ({ nameAr: size, nameHe: product.sizesHe[index] || size, price: product.price }))
     setSavingId(product.id)
-    setDrafts((current) => { const next = { ...current }; delete next[product.id]; return next })
     setOrdered((current) => current.map((item) => item.id === product.id ? { ...item, badgeAr: value || null, badgeHe } : item))
     upsert.mutate({ ...product, sizeVariants, badgeAr: value || null, badgeHe })
   }
@@ -128,7 +129,6 @@ export default function ProductsPage() {
   return <div className="admin-page">
     <div className="admin-page-heading"><div><h1>المنتجات</h1><p>عدّل الاسم والسعر والقسم والحالة مباشرة من الجدول، أو افتح صفحة التعديل لكل التفاصيل.</p></div><Link className="admin-button" to="/admin.html/products/new"><Plus size={17} />إضافة منتج</Link></div>
     <div className="admin-filters"><label className="admin-search"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث بالاسم أو رمز المنتج…" aria-label="البحث في المنتجات" /></label><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="تصفية حسب القسم"><option value="all">كل الأقسام</option>{categoriesQuery.data?.map((item) => <option value={item.id} key={item.id}>{item.nameAr}</option>)}</select><select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="تصفية حسب الحالة"><option value="all">كل الحالات</option><option value="active">نشط</option><option value="hidden">مخفي</option><option value="out">نفذ المخزون</option></select><select value={badgeFilter} onChange={(event) => setBadgeFilter(event.target.value)} aria-label="تصفية حسب الشارة"><option value="all">كل الشارات</option><option value="none">بدون شارة</option>{badgeOptions.map((badge) => <option value={badge} key={badge}>{badge}</option>)}</select><span className="admin-filter-count">{products.length} منتج</span></div>
-    <datalist id="badge-suggestions">{[...new Set([...badgeOptions, 'وصول جديد', 'عرض خاص', 'جديد', 'الأكثر طلباً', 'قطعة مميزة'])].map((badge) => <option value={badge} key={badge} />)}</datalist>
     <div className="admin-sort-hint"><MoveVertical size={17} /><span>{filtersActive ? 'ألغِ البحث وعوامل التصفية لترتيب جميع المنتجات بالسحب.' : 'اسحب المنتج من مقبض الترتيب لتحديد ظهوره في المتجر. يُحفظ الترتيب تلقائياً.'}</span></div>
     {productsQuery.isLoading ? <AdminLoading /> : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><section className="admin-panel admin-table-panel"><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th><span className="sr-only">الترتيب</span></th><th>المنتج</th><th>القسم</th><th>الشارة</th><th>السعر</th><th>الحالة</th><th><span className="sr-only">إجراءات</span></th></tr></thead><SortableContext items={products.map((product) => product.id)} strategy={verticalListSortingStrategy}><tbody>{products.map((product) => {
       const draft = draftOf(product)
@@ -136,7 +136,7 @@ export default function ProductsPage() {
       return <SortableRow id={product.id} disabled={sortingDisabled} label={`اسحب لترتيب ${product.nameAr}`} key={product.id}>
         <td><div className="admin-product-cell"><AdminImage src={product.image} alt={product.nameAr} /><div className="admin-quick-edit"><input className="admin-inline-input strong" value={draft.nameAr} disabled={saving} onChange={(event) => setDraft(product.id, { nameAr: event.target.value })} onBlur={() => commit(product)} onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur() }} aria-label="اسم المنتج بالعربية" /><input className="admin-inline-input" dir="rtl" lang="he" value={draft.nameHe} disabled={saving} onChange={(event) => setDraft(product.id, { nameHe: event.target.value })} onBlur={() => commit(product)} onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur() }} aria-label="اسم المنتج بالعبرية" /><span className="admin-sku" dir="ltr">{product.sku}</span></div></div></td>
         <td><select className="admin-inline-select" value={draft.categoryId} disabled={saving} onChange={(event) => { setDraft(product.id, { categoryId: event.target.value }); commit(product, { categoryId: event.target.value }) }} aria-label="قسم المنتج">{categoriesQuery.data?.map((item) => <option value={item.id} key={item.id}>{item.nameAr}</option>)}</select></td>
-        <td><input className="admin-inline-input admin-badge-input" list="badge-suggestions" value={draft.badgeAr} disabled={saving} placeholder="بدون شارة" onChange={(event) => setDraft(product.id, { badgeAr: event.target.value })} onBlur={() => void commitBadge(product)} onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur() }} aria-label="شارة المنتج" /></td>
+        <td><select className="admin-inline-select admin-badge-select" value={(product.badgeAr || '').trim()} disabled={saving || upsert.isPending} onChange={(event) => void changeBadge(product, event.target.value)} aria-label="شارة المنتج"><option value="">بدون شارة</option>{badgeOptions.map((badge) => <option value={badge} key={badge}>{badge}</option>)}</select></td>
         <td><div className="admin-price-cell"><input className="admin-inline-input admin-price-input" type="number" min="0" dir="ltr" value={draft.price} disabled={saving} onChange={(event) => setDraft(product.id, { price: event.target.value })} onBlur={() => commit(product)} onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur() }} aria-label="سعر المنتج" />{product.oldPrice ? <del>{formatPrice(product.oldPrice)}</del> : null}</div></td>
         <td><select className={`admin-inline-select admin-status-select ${statusOf(product)}`} value={statusOf(product)} disabled={saving || upsert.isPending} onChange={(event) => changeStatus(product, event.target.value)} aria-label="حالة المنتج">{Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></td>
         <td><div className="admin-row-actions"><Link to={`/admin.html/products/${product.id}/edit`} aria-label={`تعديل ${product.nameAr}`}><Edit3 size={17} /></Link><button className="danger" disabled={remove.isPending} onClick={() => { if (window.confirm(`حذف «${product.nameAr}» نهائياً؟`)) remove.mutate({ id: product.id }) }} aria-label={`حذف ${product.nameAr}`}><Trash2 size={17} /></button></div></td>

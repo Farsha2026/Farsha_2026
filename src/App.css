@@ -773,16 +773,14 @@
 @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } }
 .catalog-sentinel { height: 1px; }
 
-/* Sale marquee — slow auto-scrolling slider for discounted products */
+/* Special sale slider — slow auto-advance, swipeable */
 .sale-section { margin-top: 26px; padding-block: 56px 60px; background: var(--p-bone); }
 .sale-heading { margin-bottom: 30px; padding-bottom: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; border-bottom: 1px solid oklch(0.325 0 90 / .16); text-align: right; }
 .sale-heading h2 { margin: 0; font-size: clamp(28px, 6vw, 38px); font-weight: 600; line-height: 1.25; color: var(--p-charcoal); }
 .sale-heading p { margin: 6px 0 0; font-size: 14px; font-weight: 300; color: oklch(0.42 0.02 60); }
-.sale-marquee { overflow: hidden; direction: ltr; }
-.sale-marquee-track { display: flex; gap: 22px; width: max-content; padding-block: 6px 10px; animation: sale-marquee-scroll 80s linear infinite; }
-.sale-marquee:hover .sale-marquee-track, .sale-marquee:focus-within .sale-marquee-track { animation-play-state: paused; }
-.sale-marquee-item { flex: none; width: 300px; direction: rtl; }
-.sale-marquee-item .product-card { height: 100%; }
-@keyframes sale-marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (max-width: 600px) { .sale-section { padding-block: 42px 46px; } .sale-marquee-item { width: 232px; } .sale-marquee-track { gap: 14px; } }
-@media (prefers-reduced-motion: reduce) { .sale-marquee { overflow-x: auto; } .sale-marquee-track { animation: none; } }
+.sale-track { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 18px 26px; -webkit-overflow-scrolling: touch; }
+.sale-track::-webkit-scrollbar { display: none; }
+.sale-item { flex: none; width: 300px; scroll-snap-align: start; }
+.sale-item .product-card { height: 100%; }
+@media (min-width: 768px) { .sale-track { padding-inline: max(24px, calc((100vw - 1380px) / 2 + 24px)); } }
+@media (max-width: 600px) { .sale-section { padding-block: 42px 46px; } .sale-item { width: 232px; } .sale-track { gap: 14px; } }

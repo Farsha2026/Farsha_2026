@@ -349,5 +349,17 @@
 .admin-custom-color-name-he { flex: 0 1 150px; }
 @media (max-width: 600px) { .admin-custom-color-name-he { flex: 1 1 100%; } }
 
-/* Inline badge editor in products table */
-.admin-badge-input { min-width: 130px; }
+/* Badge select in products table */
+.admin-badge-select { min-width: 130px; }
+
+/* Special sale section manager (inside discounts page) */
+.sale-special-panel { margin-top: 26px; padding: 22px; }
+.sale-special-toggle { margin-inline-start: auto; }
+.sale-special-add { max-width: 460px; margin-bottom: 18px; }
+.sale-special-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.sale-special-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #fff; border: 1px solid var(--admin-border, #e5ddd2); border-radius: 14px; }
+.sale-special-item img, .sale-special-item .admin-image { width: 52px; height: 44px; object-fit: cover; border-radius: 8px; flex: none; }
+.sale-special-item > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sale-special-item strong { font-size: 14px; }
+.sale-special-item small { font-size: 12px; opacity: .65; }
+.sale-special-item button { flex: none; }
