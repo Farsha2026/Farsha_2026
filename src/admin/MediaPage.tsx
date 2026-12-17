@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Images, LoaderCircle, Trash2, UploadCloud } from 'lucide-react'
 import { toast } from 'sonner'
 import { trpc } from '../providers/trpc'
-import { fileToBase64 } from './ImageField'
+import { prepareImage } from './ImageField'
 import AdminImage from './AdminImage'
 import AdminLoading from './AdminLoading'
 
@@ -19,7 +19,8 @@ export default function MediaPage() {
     if (!file.type.startsWith('image/') || file.size > 12 * 1024 * 1024) { toast.error('اختر صورة صالحة أصغر من 12MB'); return }
     setUploading(true)
     try {
-      await upload.mutateAsync({ name: file.name, contentBase64: await fileToBase64(file), contentType: file.type })
+      const prepared = await prepareImage(file)
+      await upload.mutateAsync({ name: prepared.name, contentBase64: prepared.contentBase64, contentType: prepared.contentType })
       await utils.storage.list.invalidate()
       toast.success('تمت إضافة الصورة إلى المكتبة')
     } catch (error) { toast.error(error instanceof Error ? error.message : 'تعذر رفع الصورة') }

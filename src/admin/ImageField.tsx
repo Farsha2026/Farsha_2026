@@ -13,6 +13,47 @@ export function fileToBase64(file: File) {
   })
 }
 
+const MAX_IMAGE_EDGE = 1600
+
+async function blobToBase64(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '')
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+}
+
+export async function prepareImage(file: File): Promise<{ contentBase64: string; contentType: string; name: string }> {
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height))
+    const width = Math.max(1, Math.round(bitmap.width * scale))
+    const height = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('no-canvas')
+    context.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close()
+    for (const type of ['image/webp', 'image/jpeg']) {
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82))
+      if (blob && blob.type === type) {
+        const extension = type === 'image/webp' ? 'webp' : 'jpg'
+        return {
+          contentBase64: await blobToBase64(blob),
+          contentType: type,
+          name: file.name.replace(/\.[a-z0-9]+$/i, '') + '.' + extension,
+        }
+      }
+    }
+    throw new Error('no-encoder')
+  } catch {
+    return { contentBase64: await fileToBase64(file), contentType: file.type, name: file.name }
+  }
+}
+
 export default function ImageField({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
@@ -24,7 +65,8 @@ export default function ImageField({ value, onChange, label }: { value: string; 
     if (file.size > 12 * 1024 * 1024) { toast.error('الصورة يجب أن تكون أصغر من 12MB'); return }
     setUploading(true)
     try {
-      const result = await upload.mutateAsync({ name: file.name, contentBase64: await fileToBase64(file), contentType: file.type })
+      const prepared = await prepareImage(file)
+      const result = await upload.mutateAsync({ name: prepared.name, contentBase64: prepared.contentBase64, contentType: prepared.contentType })
       onChange(result.key)
       toast.success('تم رفع الصورة وحفظها')
     } catch (error) {
