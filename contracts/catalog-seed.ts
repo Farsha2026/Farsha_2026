@@ -189,11 +189,18 @@ export type AboutSettings = {
   ctaHe: string
 }
 
+export type CustomColor = {
+  name: string
+  nameHe: string
+  value: string
+}
+
 export type StoreSettings = {
   contact: typeof CONTACT
   hero: HeroSetting[]
   faqs: FaqSetting[]
   about: AboutSettings
+  customColors: CustomColor[]
 }
 
 export const DEFAULT_ABOUT: AboutSettings = {
@@ -243,6 +250,7 @@ const blankHeroSlide: HeroSetting = {
 export const DEFAULT_SETTINGS: StoreSettings = {
   contact: CONTACT,
   about: DEFAULT_ABOUT,
+  customColors: [],
   hero: [
     { ...blankHeroSlide },
     { image: '/images/hero-delivery.webp', titleAr: 'التوصيل والتركيب', titleLine2Ar: 'علينا', titleHe: 'משלוח והרכבה', titleLine2He: 'עלינו', textAr: 'من مشغلنا إلى بيتك، بعناية تليق بكل قطعة.', textHe: 'מהסדנה שלנו לבית שלכם, בטיפול שמתאים לכל פריט.', ctaAr: 'اكتشف المجموعة', ctaHe: 'גלו את הקולקציה', link: '/category/all' },
@@ -287,5 +295,6 @@ export function normalizeSettings(value?: Partial<StoreSettings> | null): StoreS
     hero: normalizeHero(value?.hero),
     faqs: Array.isArray(value?.faqs) ? value.faqs : DEFAULT_SETTINGS.faqs,
     about: normalizeAbout(value?.about),
+    customColors: Array.isArray(value?.customColors) ? value.customColors.filter((color) => color && color.name && /^#[0-9A-Fa-f]{6}$/.test(color.value)).map((color) => ({ name: color.name, nameHe: color.nameHe || color.name, value: color.value })) : [],
   }
 }

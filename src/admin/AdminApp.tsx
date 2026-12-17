@@ -29,6 +29,34 @@ export default function AdminApp() {
   const wasAuthenticated = useRef(false)
   useEffect(() => { if (isAuthenticated) wasAuthenticated.current = true }, [isAuthenticated])
 
+  // Wide tables scroll inside an LTR wrapper (RTL overflow fix in Admin.css).
+  // Snap each wrapper to the table's first (rightmost) column once it
+  // becomes scrollable, so mobile users land on the start of the table.
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return
+    const snap = () => {
+      document.querySelectorAll<HTMLElement>('.admin-table-wrap:not([data-snapped])').forEach((el) => {
+        if (el.scrollWidth <= el.clientWidth) return
+        el.dataset.snapped = '1'
+        // Table content can keep widening after the first snap (rows/images
+        // streaming in); re-snap a few times unless the user scrolled first.
+        const userScrolled = () => { el.dataset.userScrolled = '1' }
+        el.addEventListener('wheel', userScrolled, { once: true, passive: true })
+        el.addEventListener('touchstart', userScrolled, { once: true, passive: true })
+        const go = () => { if (!el.dataset.userScrolled) el.scrollLeft = el.scrollWidth - el.clientWidth }
+        go()
+        setTimeout(go, 300)
+        setTimeout(go, 1200)
+      })
+    }
+    snap()
+    const main = document.querySelector('.admin-main')
+    if (!main) return
+    const observer = new MutationObserver(snap)
+    observer.observe(main, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [isLoading, isAuthenticated])
+
   if (isLoading) return <div className="admin-loading"><img src="/images/farsha-logo.png" alt="فرشة" /><span>جارٍ تحميل لوحة التحكم…</span></div>
   if (!isAuthenticated) return <Navigate to="/admin-login" state={wasAuthenticated.current ? { kicked: true } : undefined} replace />
   if (user?.role !== 'admin') return <div className="admin-loading"><h1>هذه المنطقة مخصصة لمالك المتجر</h1><p>الحساب الحالي لا يملك صلاحية الإدارة.</p><button className="admin-button secondary" onClick={logout}><LogOut size={17} />تسجيل الخروج</button></div>

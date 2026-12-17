@@ -79,9 +79,15 @@ export default function ProductEditor() {
   const navigate = useNavigate()
   const productsQuery = trpc.admin.products.useQuery()
   const categoriesQuery = trpc.admin.categories.useQuery()
+  const settingsQuery = trpc.admin.settings.useQuery()
+  const saveSettings = trpc.admin.updateSettings.useMutation()
   const editing = id ? productsQuery.data?.find((product) => product.id === id) : undefined
   const [form, setForm] = useState<ProductInput>(blankProduct)
   const [initialForm, setInitialForm] = useState<ProductInput>(blankProduct)
+  const [customColorName, setCustomColorName] = useState('')
+  const [customColorNameHe, setCustomColorNameHe] = useState('')
+  const [customColorValue, setCustomColorValue] = useState('#A89780')
+  const [addingColor, setAddingColor] = useState(false)
   const utils = trpc.useUtils()
   const save = trpc.admin.upsertProduct.useMutation()
   const translate = trpc.admin.translateHebrew.useMutation()
@@ -133,6 +139,41 @@ export default function ProductEditor() {
   }
   const addColor = (color: typeof COLOR_PRESETS[number]) => {
     if (!form.colors.some((item) => item.value === color.value)) update('colors', [...form.colors, color])
+  }
+  const customColors = settingsQuery.data?.customColors ?? []
+  const palette = [...COLOR_PRESETS, ...customColors]
+  const addCustomColor = async () => {
+    const name = customColorName.trim()
+    if (!name) { toast.error('اكتب اسم اللون أولاً'); return }
+    if (palette.some((color) => color.value.toLowerCase() === customColorValue.toLowerCase() && color.name === name)) { toast.error('هذا اللون موجود مسبقاً في اللوحة'); return }
+    if (!settingsQuery.data) { toast.error('الإعدادات لم تُحمّل بعد'); return }
+    setAddingColor(true)
+    try {
+      let nameHe = customColorNameHe.trim()
+      if (!nameHe) {
+        try {
+          const result = await translate.mutateAsync({ texts: [name], direction: 'ar-he' })
+          nameHe = result.texts[0] || name
+        } catch { /* keep Arabic name as fallback */ }
+      }
+      if (!nameHe) nameHe = name
+      const color = { name, nameHe, value: customColorValue.toUpperCase() }
+      await saveSettings.mutateAsync({ ...settingsQuery.data, customColors: [...customColors.filter((item) => item.value.toLowerCase() !== color.value.toLowerCase() || item.name !== color.name), color] })
+      await utils.admin.settings.invalidate()
+      addColor(color)
+      setCustomColorName('')
+      setCustomColorNameHe('')
+      toast.success(`أُضيف اللون «${name}» إلى لوحة الألوان`)
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'تعذر حفظ اللون') } finally { setAddingColor(false) }
+  }
+  const removeCustomColor = async (color: { name: string; value: string }) => {
+    if (!settingsQuery.data) return
+    if (!window.confirm(`حذف اللون «${color.name}» من لوحة الألوان؟ (لن يتأثر المنتج الحالي)`)) return
+    try {
+      await saveSettings.mutateAsync({ ...settingsQuery.data, customColors: customColors.filter((item) => !(item.value === color.value && item.name === color.name)) })
+      await utils.admin.settings.invalidate()
+      toast.success('حُذف اللون من اللوحة')
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'تعذر حذف اللون') }
   }
   const removeColor = (index: number) => {
     if (form.colors.length === 1) { toast.error('يجب أن يبقى لون واحد على الأقل'); return }
@@ -214,16 +255,33 @@ export default function ProductEditor() {
       <section className="admin-panel admin-form-section"><div className="admin-section-heading"><h2>صور المنتج</h2><p>الصورة الرئيسية، وصورة التحويم، ومعرض صفحة المنتج.</p></div><div className="admin-image-grid"><ImageField label="الصورة الرئيسية" value={form.image} onChange={(value) => update('image', value)} /><ImageField label="صورة التحويم" value={form.hover} onChange={(value) => update('hover', value)} /></div><div className="admin-gallery-editor"><div className="admin-section-heading"><h3>معرض الصور</h3><button type="button" className="admin-button secondary" onClick={() => update('gallery', [...form.gallery, ''])}><Plus size={16} />إضافة صورة</button></div>{form.gallery.map((image, index) => <div className="admin-gallery-row" key={index}><ImageField label={`صورة المعرض ${index + 1}`} value={image} onChange={(value) => updateGallery(index, value)} /><button type="button" className="admin-icon-button danger" onClick={() => update('gallery', form.gallery.filter((_, itemIndex) => itemIndex !== index))} aria-label="حذف صورة المعرض"><Trash2 size={17} /></button></div>)}</div></section>
 
       <section className="admin-panel admin-form-section">
-        <div className="admin-section-heading"><div><h2>الألوان</h2><p>اختر من لوحة الألوان؛ سيظهر الاسم بالعربية والعبرية تلقائياً.</p></div><span className="admin-count-chip">{form.colors.length} مختار</span></div>
+        <div className="admin-section-heading"><div><h2>الألوان</h2><p>اختر من لوحة الألوان أو أضف لوناً مخصصاً بالاسم والدرجة؛ يُحفظ في اللوحة لكل المنتجات.</p></div><span className="admin-count-chip">{form.colors.length} مختار</span></div>
         <label className="admin-check admin-color-visibility"><input type="checkbox" checked={form.hideColorOption} onChange={(event) => update('hideColorOption', event.target.checked)} /><span><strong>إخفاء اختيار اللون من المتجر</strong><small>مناسب للمنتجات بلون واحد أو نقشة ثابتة. يبقى اللون الأول محفوظاً في بيانات الطلب والإدارة.</small></span></label>
-        <div className="admin-color-palette">{COLOR_PRESETS.map((color) => {
+        <div className="admin-color-palette">{palette.map((color) => {
           const selected = form.colors.some((item) => item.value === color.value)
-          return <button type="button" className={selected ? 'selected' : ''} key={color.value} onClick={() => addColor(color)} aria-pressed={selected} aria-label={`${selected ? 'تم اختيار' : 'إضافة'} اللون ${color.name}`}>
-            <span className="admin-color-swatch" style={{ backgroundColor: color.value }} />
-            <span><strong>{color.name}</strong><small>{color.nameHe}</small></span>
-            {selected ? <Check size={16} /> : <Plus size={16} />}
-          </button>
+          const isCustom = customColors.some((item) => item.value === color.value && item.name === color.name)
+          return <div className={`admin-color-palette-item ${selected ? 'selected' : ''}`} key={`${color.value}-${color.name}`}>
+            <button type="button" className={selected ? 'selected' : ''} onClick={() => addColor(color)} aria-pressed={selected} aria-label={`${selected ? 'تم اختيار' : 'إضافة'} اللون ${color.name}`}>
+              <span className="admin-color-swatch" style={{ backgroundColor: color.value }} />
+              <span><strong>{color.name}</strong><small>{color.nameHe}</small></span>
+              {selected ? <Check size={16} /> : <Plus size={16} />}
+            </button>
+            {isCustom && <button type="button" className="admin-color-palette-delete" onClick={() => void removeCustomColor(color)} aria-label={`حذف اللون ${color.name} من اللوحة`} title="حذف من اللوحة"><Trash2 size={13} /></button>}
+          </div>
         })}</div>
+        <div className="admin-custom-color">
+          <span className="admin-custom-color-title">إضافة لون مخصص:</span>
+          <div className="admin-custom-color-row">
+            <label className="admin-custom-color-picker" style={{ backgroundColor: customColorValue }} aria-label="اختيار درجة اللون">
+              <input type="color" value={customColorValue} onChange={(event) => setCustomColorValue(event.target.value)} />
+            </label>
+            <input className="admin-custom-color-hex" dir="ltr" value={customColorValue} onChange={(event) => { const v = event.target.value; if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) setCustomColorValue(v) }} aria-label="كود اللون" />
+            <input className="admin-custom-color-name" placeholder="اسم اللون (مثال: أخضر نعناعي)" value={customColorName} onChange={(event) => setCustomColorName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void addCustomColor() } }} aria-label="اسم اللون الجديد" />
+            <input className="admin-custom-color-name admin-custom-color-name-he" dir="rtl" lang="he" placeholder="الاسم بالعبرية (اختياري)" value={customColorNameHe} onChange={(event) => setCustomColorNameHe(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void addCustomColor() } }} aria-label="اسم اللون بالعبرية (اختياري)" />
+            <button type="button" className="admin-button secondary" disabled={addingColor || !customColorName.trim() || !/^#[0-9A-Fa-f]{6}$/.test(customColorValue)} onClick={() => void addCustomColor()}>{addingColor ? <LoaderCircle className="spin" size={16} /> : <Plus size={16} />}إضافة</button>
+          </div>
+          <small>يُترجم الاسم إلى العبرية تلقائياً ويظهر في لوحة الألوان لجميع المنتجات.</small>
+        </div>
         <div className="admin-selected-colors"><span>الألوان المعروضة في المنتج:</span><div>{form.colors.map((color, index) => <span className="admin-selected-color" key={`${color.value}-${index}`}><i style={{ backgroundColor: color.value }} /><strong>{color.name}</strong><small>{color.nameHe}</small><button type="button" onClick={() => removeColor(index)} aria-label={`حذف اللون ${color.name}`}><Trash2 size={14} /></button></span>)}</div></div>
       </section>
 

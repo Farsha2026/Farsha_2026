@@ -282,3 +282,69 @@
 .admin-product-picker-options strong{font-size:13px;font-weight:500}
 .admin-product-picker-options small{color:var(--admin-muted);font-size:11px}
 .admin-product-picker-empty{margin:0;padding:16px;text-align:center;color:var(--admin-muted);font-size:12px}
+
+/* Fix: dnd-kit live-region uses a negative-margin fixed box that triggers
+   horizontal page overflow in RTL on mobile (iPhone shrink-to-fit breaks the
+   whole admin layout). Keep it screen-reader-visible via clip-path only. */
+.admin-app div[id^="DndLiveRegion-"] {
+  margin: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  top: 0 !important;
+}
+
+/* RTL fix: a wide table inside an RTL scroll container propagates its
+   leftward overflow to the whole document (Chrome), breaking the iPhone
+   layout viewport. Make the scroller LTR (table stays RTL) and let JS
+   snap the initial scroll to the table's first column. */
+.admin-table-wrap { direction: ltr; }
+.admin-table-wrap .admin-table { direction: rtl; }
+
+/* Custom color palette items + add-color form */
+.admin-color-palette-item { position: relative; display: flex; }
+.admin-color-palette-item > button { flex: 1; }
+.admin-color-palette-delete {
+  position: absolute; top: -7px; inset-inline-start: -7px; z-index: 2;
+  width: 22px; height: 22px; display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: var(--p-charcoal); color: var(--p-ivory);
+  opacity: 0; transition: opacity .15s;
+  cursor: pointer;
+}
+.admin-color-palette-item:hover .admin-color-palette-delete,
+.admin-color-palette-delete:focus-visible { opacity: 1; }
+.admin-custom-color { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--admin-line); }
+.admin-custom-color-title { display: block; margin-bottom: 10px; color: var(--admin-muted); font-size: 12px; }
+.admin-custom-color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.admin-custom-color-picker {
+  position: relative; width: 46px; height: 46px; flex: 0 0 auto;
+  border: 1px solid var(--admin-line); border-radius: 6px; overflow: hidden; cursor: pointer;
+}
+.admin-custom-color-picker input[type="color"] { position: absolute; inset: -6px; width: 58px; height: 58px; border: 0; padding: 0; cursor: pointer; }
+.admin-custom-color-hex {
+  width: 84px; min-height: 46px; padding: 8px 10px; text-align: center;
+  border: 1px solid var(--admin-line); border-radius: 6px; background: var(--admin-panel);
+  font-size: 12px; font-family: monospace;
+}
+.admin-custom-color-name { flex: 1; min-width: 150px; min-height: 46px; padding: 10px 12px; border: 1px solid var(--admin-line); border-radius: 6px; background: oklch(.985 .0041 91.4/.7); }
+.admin-custom-color-name:focus { border-color: var(--p-taupe); outline: 0; background: var(--admin-panel); }
+.admin-custom-color > small { display: block; margin-top: 8px; color: var(--admin-muted); font-size: 11px; }
+
+/* Keep original swatch-button styling after wrapping items for the delete chip */
+.admin-color-palette-item > button {
+  min-width: 0; min-height: 66px; padding: 9px 10px;
+  display: flex; align-items: center; gap: 9px;
+  border: 1px solid var(--admin-line); border-radius: 6px;
+  background: transparent; color: var(--p-charcoal);
+  text-align: start; transition: border-color .2s, background-color .2s;
+}
+.admin-color-palette-item > button:hover { border-color: var(--p-taupe); background: var(--p-ivory); }
+.admin-color-palette-item > button.selected { border-color: var(--p-clay); background: color-mix(in oklch, var(--p-clay) 7%, white); }
+.admin-color-palette-item > button > span:nth-child(2) { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+@media (max-width: 600px) {
+  .admin-color-palette-item > button { min-height: 58px; }
+}
+
+/* Hebrew name field for custom colors — narrower, optional */
+.admin-custom-color-name-he { flex: 0 1 150px; }
+@media (max-width: 600px) { .admin-custom-color-name-he { flex: 1 1 100%; } }

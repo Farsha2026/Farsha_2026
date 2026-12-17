@@ -6,14 +6,14 @@ import { ensureCatalogSeeded } from './queries/catalog'
 import { nextNumericId, readCollection, writeCollection } from './lib/store'
 import { z } from 'zod'
 
-async function translateWithGoogle(text: string) {
+async function translateWithGoogleOnce(text: string, sourceLang: string, targetLang: string, client: string) {
   const url = new URL('https://translate.googleapis.com/translate_a/single')
-  url.searchParams.set('client', 'gtx')
-  url.searchParams.set('sl', 'he')
-  url.searchParams.set('tl', 'ar')
+  url.searchParams.set('client', client)
+  url.searchParams.set('sl', sourceLang)
+  url.searchParams.set('tl', targetLang)
   url.searchParams.set('dt', 't')
   url.searchParams.set('q', text)
-  const response = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0' } })
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15' } })
   if (!response.ok) throw new Error('Translation service unavailable')
   const payload = await response.json() as unknown
   if (!Array.isArray(payload) || !Array.isArray(payload[0])) throw new Error('Unexpected translation response')
@@ -22,23 +22,37 @@ async function translateWithGoogle(text: string) {
   return translated
 }
 
-async function translateWithMyMemory(text: string) {
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function translateWithGoogle(text: string, sourceLang = 'he', targetLang = 'ar') {
+  const attempts: [string, number][] = [['dict-chrome-ex', 0], ['gtx', 0], ['dict-chrome-ex', 800]]
+  let lastError: unknown
+  for (const [client, wait] of attempts) {
+    if (wait) await delay(wait)
+    try {
+      return await translateWithGoogleOnce(text, sourceLang, targetLang, client)
+    } catch (error) { lastError = error }
+  }
+  throw lastError
+}
+
+async function translateWithMyMemory(text: string, sourceLang = 'he', targetLang = 'ar') {
   const url = new URL('https://api.mymemory.translated.net/get')
   url.searchParams.set('q', text)
-  url.searchParams.set('langpair', 'he|ar')
+  url.searchParams.set('langpair', `${sourceLang}|${targetLang}`)
   const response = await fetch(url, { signal: AbortSignal.timeout(15000) })
   if (!response.ok) throw new Error('Fallback translation service unavailable')
   const payload = await response.json() as { responseData?: { translatedText?: string }; quotaFinished?: boolean }
   const translated = payload.responseData?.translatedText?.trim()
-  if (payload.quotaFinished || !translated) throw new Error('Fallback translation unavailable')
+  if (payload.quotaFinished || !translated || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(translated)) throw new Error('Fallback translation unavailable')
   return translated
 }
 
-async function translateHebrewText(text: string) {
+async function translateHebrewText(text: string, sourceLang = 'he', targetLang = 'ar') {
   try {
-    return await translateWithGoogle(text)
+    return await translateWithGoogle(text, sourceLang, targetLang)
   } catch {
-    return translateWithMyMemory(text)
+    return translateWithMyMemory(text, sourceLang, targetLang)
   }
 }
 
@@ -85,9 +99,10 @@ export const adminRouter = createRouter({
     await writeCollection('categories', updated)
     return { ok: true }
   }),
-  translateHebrew: adminQuery.input(z.object({ texts: z.array(z.string().trim().min(1).max(5000)).min(1).max(10) })).mutation(async ({ input }) => {
+  translateHebrew: adminQuery.input(z.object({ texts: z.array(z.string().trim().min(1).max(5000)).min(1).max(10), direction: z.enum(['he-ar', 'ar-he']).default('he-ar') })).mutation(async ({ input }) => {
     try {
-      return { texts: await Promise.all(input.texts.map((text) => translateHebrewText(text))) }
+      const [sourceLang, targetLang] = input.direction === 'ar-he' ? ['ar', 'he'] : ['he', 'ar']
+      return { texts: await Promise.all(input.texts.map((text) => translateHebrewText(text, sourceLang, targetLang))) }
     } catch {
       throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'تعذر إتمام الترجمة الآن. حاول مرة أخرى بعد قليل.' })
     }

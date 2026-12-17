@@ -99,6 +99,11 @@ export const settingsInput = z.object({
     answerAr: z.string().trim().min(1).max(5000),
     answerHe: z.string().trim().min(1).max(5000),
   })).min(1).max(20),
+  customColors: z.array(z.object({
+    name: z.string().trim().min(1).max(80),
+    nameHe: z.string().trim().max(80),
+    value: z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, 'اللون يجب أن يكون بصيغة hex مثل #A89780'),
+  })).max(200).default([]),
   about: z.object({
     heroImage: z.string().trim().min(1).max(1000),
     eyebrowAr: z.string().trim().max(255),
