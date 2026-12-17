@@ -47,7 +47,11 @@ export default function Overlays() {
 
   const cartDetails = store.cart.map((item) => ({ ...item, product: getProduct(item.productId) })).filter((item) => item.product)
   const total = cartDetails.reduce((sum, item) => sum + (item.product ? getProductUnitPrice(item.product, item.size) : 0) * item.qty, 0)
-  const cartMessage = `${t('مرحباً فرشة، أريد تأكيد طلبي:')}\n${cartDetails.map((item) => `• ${t(item.product?.name || '')} × ${formatNumber(item.qty)}${item.color && !item.product?.hideColorOption ? ` — ${t(item.color)}` : ''}${item.size ? ` — ${t(item.size)}` : ''}`).join('\n')}\n${total > 0 ? `${t('مجموع الأسعار التقديري:')} ${formatPrice(total)}\n` : ''}${t('أرجو تأكيد التوفر والسعر النهائي والتوصيل.')}`
+  const langPrefix = i18n.resolvedLanguage === 'he' ? '/he' : ''
+  const cartMessage = `${t('مرحباً فرشة، أريد تأكيد طلبي:')}\n\n${cartDetails.map((item) => {
+    const options = [item.color && !item.product?.hideColorOption ? t(item.color) : '', item.size ? t(item.size) : ''].filter(Boolean).join(' · ')
+    return `• ${t(item.product?.name || '')} × ${formatNumber(item.qty)}${options ? ` — ${options}` : ''}\n${window.location.origin}${langPrefix}/product/${item.productId}`
+  }).join('\n\n')}\n\n${total > 0 ? `${t('مجموع الأسعار التقديري:')} ${formatPrice(total)}\n` : ''}${t('أرجو تأكيد التوفر والسعر النهائي والتوصيل.')}`
   const cartWhatsapp = whatsappLink(cartMessage, settings.contact.whatsappNumber)
 
   const goToProduct = (id: string) => { closeAll(); navigate(`/product/${id}`) }

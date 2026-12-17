@@ -4,5 +4,5 @@ import app from '../../api/boot'
 export default async (req: Request) => app.fetch(req)
 
 export const config: Config = {
-  path: '/api/*',
+  path: ['/api/*', '/product/*', '/he/product/*'],
 }

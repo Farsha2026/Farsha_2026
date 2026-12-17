@@ -79,6 +79,19 @@ app.post(
 );
 app.all("/api/*", (c) => c.json({ error: "Not Found" }, 404));
 
+// Product pages get server-injected Open Graph tags so WhatsApp/social link
+// previews show the product image and name. Registered before the static
+// fallback; on Netlify the function also matches these paths (see
+// netlify/functions/api.ts).
+app.get("/product/:id", async (c) => {
+  const { productOg } = await import("./lib/og");
+  return productOg(c, "ar");
+});
+app.get("/he/product/:id", async (c) => {
+  const { productOg } = await import("./lib/og");
+  return productOg(c, "he");
+});
+
 // Unhandled request errors must reach /tmp/kimi-logs/app.log, not just stdout:
 // that file is what the building agent reads when a preview 500s, and without
 // this the log looks clean while the request actually failed. Response stays a

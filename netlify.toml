@@ -5,6 +5,7 @@
 
 [functions]
   node_bundler = "esbuild"
+  included_files = ["dist/public/index.html"]
 
 [[redirects]]
   from = "/*"
