@@ -53,10 +53,13 @@ export async function productOg(c: Context, lang: "ar" | "he") {
     : row.image.startsWith("/")
       ? `${origin}${row.image}`
       : `${origin}/images/farsha-logo.png`;
-  // WhatsApp's crawler does not render WebP previews; Cloudinary serves any
-  // format by file extension, so request JPEG for the preview card.
-  if (image.includes("res.cloudinary.com") && image.endsWith(".webp")) {
-    image = `${image.slice(0, -5)}.jpg`;
+  // WhatsApp's crawler does not render WebP previews. Cloudinary-hosted
+  // images convert by file extension; anything else (site-local files) goes
+  // through Cloudinary's fetch proxy as JPEG.
+  if (image.includes("res.cloudinary.com")) {
+    if (image.endsWith(".webp")) image = `${image.slice(0, -5)}.jpg`;
+  } else {
+    image = `https://res.cloudinary.com/wu0ehwae/image/fetch/f_jpg/${encodeURIComponent(image)}`;
   }
   const canonical = `${origin}${lang === "he" ? "/he" : ""}/product/${row.id}`;
 
