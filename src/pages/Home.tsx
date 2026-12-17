@@ -40,7 +40,7 @@ export default function Home() {
     cta: i18n.resolvedLanguage === 'he' ? hero.ctaHe : hero.ctaAr,
     link: hero.link,
   }))
-  const filtered = (tab === 'all' ? products : tab === 'rugs' ? products.filter((product) => product.categoryId.startsWith('rugs-')) : products.filter((product) => product.categoryId === tab)).slice(0, tab === 'all' ? 8 : 12)
+  const filtered = (tab === 'all' ? products : products.filter((product) => product.categoryId === tab)).slice(0, tab === 'all' ? 8 : 12)
   const saleSection = settings.saleSection
   const saleProducts = saleSection?.visible ? (saleSection.productIds || []).map((id) => products.find((product) => product.id === id)).filter((product): product is typeof products[number] => Boolean(product)) : []
   const saleTrackRef = useRef<HTMLDivElement>(null)
@@ -267,10 +267,11 @@ export default function Home() {
     <section className="products-section container-wide" data-reveal aria-labelledby="products-title">
       <h2 className="sr-only" id="products-title">{t('منتجات فرشة')}</h2>
       <div className="product-tabs" role="tablist" aria-label={t('تصفية المنتجات')}>
-        {[['all', 'أحدث المنتجات'], ['master', 'غرف نوم'], ['wardrobes', 'خزائن مبتكرة'], ['sofas', 'كنب'], ['rugs', 'سجاد']].map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{t(label)}</button>)}
+        <button role="tab" aria-selected={tab === 'all'} className={tab === 'all' ? 'active' : ''} onClick={() => setTab('all')}>{t('أحدث المنتجات')}</button>
+        {categories.map((category) => <button key={category.id} role="tab" aria-selected={tab === category.id} className={tab === category.id ? 'active' : ''} onClick={() => setTab(category.id)}>{category.name}</button>)}
       </div>
       <div className="products-grid" role="tabpanel">{filtered.map((product) => <ProductCard key={product.id} product={product} showAddButton={false} />)}</div>
-      <div className="section-more"><Link to={tab === 'all' ? '/category/all' : tab === 'rugs' ? '/category/rugs-rectangular' : `/category/${tab}`}>{t('عرض كل المنتجات')} <ArrowLeft size={17} /></Link></div>
+      <div className="section-more"><Link to={tab === 'all' ? '/category/all' : `/category/${tab}`}>{t('عرض كل المنتجات')} <ArrowLeft size={17} /></Link></div>
     </section>
 
     {saleProducts.length > 0 && <section className="sale-section" data-reveal aria-labelledby="sale-title">
