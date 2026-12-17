@@ -44,6 +44,19 @@ export default function Home() {
   const saleSection = settings.saleSection
   const saleProducts = saleSection?.visible ? (saleSection.productIds || []).map((id) => products.find((product) => product.id === id)).filter((product): product is typeof products[number] => Boolean(product)) : []
   const saleTrackRef = useRef<HTMLDivElement>(null)
+  const salePausedRef = useRef(false)
+  const saleResumeRef = useRef(0)
+  const pauseSale = () => { salePausedRef.current = true; window.clearTimeout(saleResumeRef.current); saleResumeRef.current = window.setTimeout(() => { salePausedRef.current = false }, 5000) }
+  const saleScroll = (dir: number) => {
+    const track = saleTrackRef.current
+    if (!track) return
+    const styles = getComputedStyle(track)
+    const sign = styles.direction === 'rtl' ? -1 : 1
+    const gap = parseFloat(styles.columnGap || '22') || 22
+    const first = track.querySelector<HTMLElement>('.sale-item')
+    const step = (first ? first.offsetWidth : 300) + gap
+    track.scrollBy({ left: dir * sign * step, behavior: 'smooth' })
+  }
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -55,13 +68,11 @@ export default function Home() {
     const track = saleTrackRef.current
     if (!track || saleProducts.length < 2) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let paused = false
-    let resumeTimer = 0
-    const pause = () => { paused = true; window.clearTimeout(resumeTimer); resumeTimer = window.setTimeout(() => { paused = false }, 5000) }
+    const pause = pauseSale
     track.addEventListener('pointerdown', pause, { passive: true })
     track.addEventListener('wheel', pause, { passive: true })
     const timer = window.setInterval(() => {
-      if (paused || !document.contains(track)) return
+      if (salePausedRef.current || !document.contains(track)) return
       const styles = getComputedStyle(track)
       const dir = styles.direction === 'rtl' ? -1 : 1
       const gap = parseFloat(styles.columnGap || '22') || 22
@@ -71,8 +82,8 @@ export default function Home() {
       const atEnd = dir === 1 ? track.scrollLeft >= max : track.scrollLeft <= -max
       if (atEnd) track.scrollTo({ left: 0, behavior: 'smooth' })
       else track.scrollBy({ left: dir * step, behavior: 'smooth' })
-    }, 4200)
-    return () => { window.clearInterval(timer); window.clearTimeout(resumeTimer); track.removeEventListener('pointerdown', pause); track.removeEventListener('wheel', pause) }
+    }, 3000)
+    return () => { window.clearInterval(timer); track.removeEventListener('pointerdown', pause); track.removeEventListener('wheel', pause) }
   }, [saleProducts.length])
 
   useEffect(() => {
@@ -265,6 +276,10 @@ export default function Home() {
     {saleProducts.length > 0 && <section className="sale-section" data-reveal aria-labelledby="sale-title">
       <div className="section-heading sale-heading container-wide">
         <div><h2 id="sale-title">{t('تخفيضات خاصة')}</h2><p>{t('قطع مختارة بأسعار مخفّضة — لفترة محدودة.')}</p></div>
+        <div className="sale-arrows">
+          <button className="sale-arrow" onClick={() => { pauseSale(); saleScroll(1) }} aria-label={t('التالي')}><ChevronLeft size={22} /></button>
+          <button className="sale-arrow" onClick={() => { pauseSale(); saleScroll(-1) }} aria-label={t('السابق')}><ChevronRight size={22} /></button>
+        </div>
       </div>
       <div className="sale-track" ref={saleTrackRef}>
         {saleProducts.map((product) => <div className="sale-item" key={product.id}>
