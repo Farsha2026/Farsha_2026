@@ -207,7 +207,7 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="design-service container-wide" aria-labelledby="design-service-title">
+    <section className="design-service container-wide" data-reveal aria-labelledby="design-service-title">
       <div className="design-service-copy">
         <div className="design-service-main">
           <PencilRuler size={31} strokeWidth={1.2} />
@@ -226,7 +226,7 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="products-section container-wide" aria-labelledby="products-title">
+    <section className="products-section container-wide" data-reveal aria-labelledby="products-title">
       <h2 className="sr-only" id="products-title">{t('منتجات فرشة')}</h2>
       <div className="product-tabs" role="tablist" aria-label={t('تصفية المنتجات')}>
         {[['all', 'أحدث المنتجات'], ['master', 'غرف نوم'], ['wardrobes', 'خزائن مبتكرة'], ['sofas', 'كنب'], ['rugs', 'سجاد']].map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{t(label)}</button>)}
@@ -235,7 +235,7 @@ export default function Home() {
       <div className="section-more"><Link to={tab === 'all' ? '/category/all' : tab === 'rugs' ? '/category/rugs-rectangular' : `/category/${tab}`}>{t('عرض كل المنتجات')} <ArrowLeft size={17} /></Link></div>
     </section>
 
-    <section className="feature-slider" style={{ backgroundImage: `url(${features[feature].image})` }} aria-label={t('تفاصيل الخامات والتفصيل')}>
+    <section className="feature-slider" data-reveal style={{ backgroundImage: `url(${features[feature].image})` }} aria-label={t('تفاصيل الخامات والتفصيل')}>
       <div className="feature-overlay" />
       <div className="feature-content" key={feature}>
         <h2>{t(features[feature].title)}</h2>
@@ -247,7 +247,7 @@ export default function Home() {
       <button className="feature-arrow prev" onClick={() => setFeature((feature - 1 + features.length) % features.length)} aria-label={t('السابق')}><ChevronLeft size={24} /></button>
     </section>
 
-    <section className="double-banners container-wide" aria-label={t('خدمات فرشة')}>
+    <section className="double-banners container-wide" data-reveal aria-label={t('خدمات فرشة')}>
       <Link to="/category/master" className="fixed-banner">
         <img src="/images/banner-bedroom.webp" alt={t('غرفة نوم عاجية')} loading="lazy" />
         <span className="banner-shade" />
@@ -260,7 +260,7 @@ export default function Home() {
       </Link>
     </section>
 
-    <section className="process-section" aria-labelledby="process-title">
+    <section className="process-section" data-reveal aria-labelledby="process-title">
       <div className="process-inner container-wide">
         <div className="process-heading">
           <span>{t('رحلتك مع فرشة')}</span>
@@ -281,7 +281,7 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="store-gallery container-wide" aria-labelledby="store-gallery-title">
+    <section className="store-gallery container-wide" data-reveal aria-labelledby="store-gallery-title">
       <div className="gallery-heading">
         <div><h2 id="store-gallery-title">{t('معرض صور المتجر')}</h2><p>{t('مساحات وتفاصيل تساعدك على تخيّل القطعة في بيتك.')}</p></div>
         <span dir="ltr">{storeSlide + 1} / {storePhotos.length}</span>
@@ -308,7 +308,7 @@ export default function Home() {
       <div className="gallery-thumbnails" aria-label={t('اختيار صورة المعرض')}>{storePhotos.map((photo, index) => <button key={photo.image} className={storeSlide === index ? 'active' : ''} onClick={() => { setGalleryPlaying(false); setStoreSlide(index) }} aria-label={t('عرض الصورة {{number}}', { number: index + 1 })} aria-current={storeSlide === index ? 'true' : undefined}><img src={photo.image} alt="" loading="lazy" /></button>)}</div>
     </section>
 
-    <section className="faq-section container-wide" id="faq" aria-labelledby="faq-title">
+    <section className="faq-section container-wide" data-reveal id="faq" aria-labelledby="faq-title">
       <div className="faq-intro"><span>{t('قبل أن تختار')}</span><h2 id="faq-title">{t('إجابات واضحة')}<br />{t('لتفاصيل مطمئنة.')}</h2><p>{t('كل ما تحتاج معرفته عن التفصيل والمقاسات والتنفيذ والتوصيل.')}</p><a href={whatsappLink(t('مرحباً فرشة، لدي استفسار عن تفصيل الأثاث.'), settings.contact.whatsappNumber)} target="_blank" rel="noreferrer">{t('لديك سؤال آخر؟')} <MessageCircle size={17} /></a></div>
       <div className="faq-list">{settings.faqs.map((faq, index) => <details key={faq.id} open={index === 0}>
         <summary><span>{isHebrew ? faq.questionHe : faq.questionAr}</span><Plus size={20} /></summary>
@@ -316,7 +316,7 @@ export default function Home() {
       </details>)}</div>
     </section>
 
-    <section className="closing-cta">
+    <section className="closing-cta" data-reveal>
       <div><span>{t('فرشة — FARSHA')}</span><h2>{t('قطعة تُحبّها،')}<br />{t('وبيتٌ يكتمل بها.')}</h2></div>
       <Link to="/category/all">{t('ابدأ جولتك')} <ArrowRight size={19} /></Link>
     </section>

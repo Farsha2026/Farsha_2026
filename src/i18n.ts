@@ -14,9 +14,11 @@ void i18n
     supportedLngs: ['ar', 'he'],
     fallbackLng: 'ar',
     detection: {
-      order: ['localStorage'],
-      caches: ['localStorage'],
-      lookupLocalStorage: 'farsha-language',
+      // The URL is the single source of truth: /he/... opens Hebrew,
+      // everything else opens Arabic. Language switches update the URL.
+      order: ['path'],
+      caches: [],
+      lookupFromPathIndex: 0,
     },
     interpolation: { escapeValue: false },
   })

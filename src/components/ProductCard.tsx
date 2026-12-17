@@ -10,7 +10,7 @@ export default function ProductCard({ product, showAddButton = true }: { product
   const favorite = favorites.includes(product.id)
   const name = t(product.name)
 
-  return <article className="product-card">
+  return <article className="product-card" data-reveal>
     <div className="product-media">
       <Link to={`/product/${product.id}`} aria-label={t('عرض {{name}}', { name })}>
         <img className="product-image product-image-main" src={product.image} alt={name} loading="lazy" />

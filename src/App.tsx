@@ -50,6 +50,29 @@ function ScrollManager() {
   return null
 }
 
+function ScrollRevealManager() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const revealObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) { entry.target.classList.add('is-revealed'); revealObserver.unobserve(entry.target) }
+      }
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' })
+    const scan = (root: ParentNode) => root.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-revealed)').forEach((el) => revealObserver.observe(el))
+    scan(document)
+    const mutationObserver = new MutationObserver((mutations) => {
+      for (const mutation of mutations) mutation.addedNodes.forEach((node) => {
+        if (!(node instanceof HTMLElement)) return
+        if (node.matches('[data-reveal]:not(.is-revealed)')) revealObserver.observe(node)
+        scan(node)
+      })
+    })
+    mutationObserver.observe(document.body, { childList: true, subtree: true })
+    return () => { revealObserver.disconnect(); mutationObserver.disconnect() }
+  }, [])
+  return null
+}
+
 function StorefrontWhatsApp() {
   const { settings } = useCatalog()
   const { t } = useTranslation()
@@ -82,6 +105,7 @@ export default function App() {
   return <CatalogProvider><StoreProvider>
     {!systemPage && <Intro />}
     <ScrollManager />
+    <ScrollRevealManager />
     {!systemPage && <Header />}
     <Routes>
       <Route path="/" element={<Home />} />

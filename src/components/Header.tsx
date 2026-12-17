@@ -3,12 +3,14 @@ import { Heart, Menu } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '../store'
+import { useLanguageSwitch } from '../lang-router'
 
 export default function Header() {
   const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const { favorites, setMenuOpen, setFavoritesOpen } = useStore()
   const { t, i18n } = useTranslation()
+  const switchLanguage = useLanguageSwitch()
   const overHero = pathname === '/' && !scrolled
   const languageLabel = t(i18n.resolvedLanguage === 'he' ? 'التبديل إلى العربية' : 'التبديل إلى العبرية')
 
@@ -39,7 +41,7 @@ export default function Header() {
           <Heart size={22} strokeWidth={1.5} />
           {favorites.length > 0 && <span className="header-dot" />}
         </button>
-        <button className="header-action language-trigger" onClick={() => i18n.changeLanguage(i18n.resolvedLanguage === 'he' ? 'ar' : 'he')} aria-label={languageLabel} title={languageLabel} dir="ltr">
+        <button className="header-action language-trigger" onClick={() => switchLanguage(i18n.resolvedLanguage === 'he' ? 'ar' : 'he')} aria-label={languageLabel} title={languageLabel} dir="ltr">
           <span className={`language-option ${i18n.resolvedLanguage === 'he' ? '' : 'active'}`} lang="ar">عربي</span>
           <span className="language-separator" aria-hidden="true">/</span>
           <span className={`language-option ${i18n.resolvedLanguage === 'he' ? 'active' : ''}`} lang="he">עברית</span>

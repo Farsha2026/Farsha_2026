@@ -1,17 +1,17 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router'
 import './i18n'
 import './index.css'
 import App from './App.tsx'
+import LanguageRouter from './lang-router.tsx'
 import { TRPCProvider } from './providers/trpc'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <TRPCProvider>
-      <BrowserRouter>
+      <LanguageRouter>
         <App />
-      </BrowserRouter>
+      </LanguageRouter>
     </TRPCProvider>
   </StrictMode>,
 )
