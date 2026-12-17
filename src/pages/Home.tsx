@@ -41,6 +41,8 @@ export default function Home() {
     link: hero.link,
   }))
   const filtered = (tab === 'all' ? products : tab === 'rugs' ? products.filter((product) => product.categoryId.startsWith('rugs-')) : products.filter((product) => product.categoryId === tab)).slice(0, tab === 'all' ? 8 : 12)
+  const saleProducts = products.filter((product) => product.discountPercent)
+  const saleLoop = saleProducts.length ? Array.from({ length: Math.max(2, Math.ceil(8 / saleProducts.length)) }).flatMap(() => saleProducts) : []
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -234,6 +236,19 @@ export default function Home() {
       <div className="products-grid" role="tabpanel">{filtered.map((product) => <ProductCard key={product.id} product={product} showAddButton={false} />)}</div>
       <div className="section-more"><Link to={tab === 'all' ? '/category/all' : tab === 'rugs' ? '/category/rugs-rectangular' : `/category/${tab}`}>{t('عرض كل المنتجات')} <ArrowLeft size={17} /></Link></div>
     </section>
+
+    {saleProducts.length > 0 && <section className="sale-section" data-reveal aria-labelledby="sale-title">
+      <div className="section-heading sale-heading container-wide">
+        <div><h2 id="sale-title">{t('تخفيضات')}</h2><p>{t('قطع مختارة بأسعار مخفّضة — لفترة محدودة.')}</p></div>
+      </div>
+      <div className="sale-marquee" dir="ltr">
+        <div className="sale-marquee-track">
+          {[...saleLoop, ...saleLoop].map((product, index) => <div className="sale-marquee-item" key={`${product.id}-${index}`} aria-hidden={index >= saleLoop.length || undefined} inert={index >= saleLoop.length || undefined}>
+            <ProductCard product={product} showAddButton={false} />
+          </div>)}
+        </div>
+      </div>
+    </section>}
 
     <section className="feature-slider" data-reveal style={{ backgroundImage: `url(${features[feature].image})` }} aria-label={t('تفاصيل الخامات والتفصيل')}>
       <div className="feature-overlay" />

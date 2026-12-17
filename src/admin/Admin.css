@@ -348,3 +348,6 @@
 /* Hebrew name field for custom colors — narrower, optional */
 .admin-custom-color-name-he { flex: 0 1 150px; }
 @media (max-width: 600px) { .admin-custom-color-name-he { flex: 1 1 100%; } }
+
+/* Inline badge editor in products table */
+.admin-badge-input { min-width: 130px; }
