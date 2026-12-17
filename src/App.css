@@ -610,8 +610,8 @@
 /* Warm stone editorial collection */
 .category-section { position: relative; overflow: clip; }
 .category-section .category-heading, .category-section .category-reel { position: relative; z-index: 1; }
-.hero-cta { border-color: var(--p-ivory); border-radius: 0; background: var(--p-ivory); color: var(--p-charcoal); }
-.hero-cta:hover { border-color: var(--p-beige); background: var(--p-beige); color: var(--p-charcoal); }
+.hero-cta { border-color: var(--p-clay); border-radius: 0; background: var(--p-clay); color: #FFFFFF; }
+.hero-cta:hover { border-color: var(--p-ivory); background: var(--p-ivory); color: var(--p-charcoal); }
 .product-badge { border-radius: 0; background: var(--p-charcoal); color: var(--p-ivory); }
 .stat-item > strong { color: var(--p-taupe); }
 .closing-cta { background: var(--p-beige); }
