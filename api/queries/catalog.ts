@@ -1,18 +1,15 @@
-import { and, asc, eq, gt, isNull, lt, or } from 'drizzle-orm'
-import { categories, discounts, products, settings } from '@db/schema'
 import { categories as seedCategories, products as seedProducts, DEFAULT_SETTINGS, normalizeSettings, type Category, type Product, type StoreSettings } from '@contracts/catalog-seed'
 import { he } from '@contracts/hebrew'
-import { getDb } from './connection'
+import { readCollection, writeCollection } from '../lib/store'
 import { storage } from '../lib/storage'
 
 let seeded = false
 
 export async function ensureCatalogSeeded() {
   if (seeded) return
-  const db = getDb()
-  const [existingCategory] = await db.select({ id: categories.id }).from(categories).limit(1)
-  if (!existingCategory) {
-    await db.insert(categories).values(seedCategories.map((category, index) => ({
+  const categoryRows = await readCollection('categories')
+  if (!categoryRows.length) {
+    await writeCollection('categories', seedCategories.map((category, index) => ({
       id: category.id,
       nameAr: category.name,
       nameHe: he[category.name] || category.name,
@@ -21,24 +18,26 @@ export async function ensureCatalogSeeded() {
       image: category.image,
       active: true,
       sortOrder: index,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     })))
   }
-  const [existingProduct] = await db.select({ id: products.id }).from(products).limit(1)
-  if (!existingProduct) {
-    await db.insert(products).values(seedProducts.map((product, index) => ({
+  const productRows = await readCollection('products')
+  if (!productRows.length) {
+    await writeCollection('products', seedProducts.map((product, index) => ({
       id: product.id,
       categoryId: product.categoryId,
       nameAr: product.name,
       nameHe: he[product.name] || product.name,
       price: product.price,
-      oldPrice: product.oldPrice,
-      pricePrefixAr: product.pricePrefix,
-      pricePrefixHe: product.pricePrefix ? he[product.pricePrefix] : undefined,
+      oldPrice: product.oldPrice ?? null,
+      pricePrefixAr: product.pricePrefix ?? null,
+      pricePrefixHe: product.pricePrefix ? he[product.pricePrefix] : null,
       image: product.image,
       hover: product.hover,
       gallery: product.gallery,
-      badgeAr: product.badge,
-      badgeHe: product.badge ? he[product.badge] : undefined,
+      badgeAr: product.badge ?? null,
+      badgeHe: product.badge ? he[product.badge] : null,
       rating: product.rating,
       reviews: product.reviews,
       descriptionAr: product.description,
@@ -65,10 +64,14 @@ export async function ensureCatalogSeeded() {
       active: true,
       featured: index < 4,
       sortOrder: index,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     })))
   }
-  const existingSettings = await db.query.settings.findFirst({ where: eq(settings.key, 'store') })
-  if (!existingSettings) await db.insert(settings).values({ key: 'store', value: DEFAULT_SETTINGS })
+  const settingRows = await readCollection('settings')
+  if (!settingRows.some((row) => row.key === 'store')) {
+    await writeCollection('settings', [...settingRows, { key: 'store', value: DEFAULT_SETTINGS, updatedAt: new Date() }])
+  }
   seeded = true
 }
 
@@ -89,22 +92,19 @@ async function resolveImageMap(values: string[]) {
 
 export async function getStorefront(): Promise<{ categories: Category[]; products: Product[]; settings: StoreSettings }> {
   await ensureCatalogSeeded()
-  const db = getDb()
-  const [categoryRows, productRows, discountRows, settingRow] = await Promise.all([
-    db.select().from(categories).where(eq(categories.active, true)).orderBy(asc(categories.sortOrder)),
-    db.select().from(products).where(eq(products.active, true)).orderBy(asc(products.sortOrder)),
-    db.select().from(discounts).where(and(
-      eq(discounts.active, true),
-      or(isNull(discounts.startsAt), lt(discounts.startsAt, new Date())),
-      or(isNull(discounts.endsAt), gt(discounts.endsAt, new Date())),
-    )),
-    db.query.settings.findFirst({ where: eq(settings.key, 'store') }),
+  const [categoryRows, productRows, discountRows, settingRows] = await Promise.all([
+    readCollection('categories'),
+    readCollection('products'),
+    readCollection('discounts'),
+    readCollection('settings'),
   ])
-
-  const categoryMap = new Map(categoryRows.map((category) => [category.id, category]))
+  const activeCategories = categoryRows.filter((category) => category.active).sort((a, b) => a.sortOrder - b.sortOrder)
+  const activeProducts = productRows.filter((product) => product.active).sort((a, b) => a.sortOrder - b.sortOrder)
   const now = new Date()
-  const activeDiscounts = discountRows.filter((discount) => (!discount.startsAt || discount.startsAt <= now) && (!discount.endsAt || discount.endsAt > now))
-  const mappedProducts: Product[] = productRows.map((product) => {
+  const activeDiscounts = discountRows.filter((discount) => discount.active && (!discount.startsAt || new Date(discount.startsAt) <= now) && (!discount.endsAt || new Date(discount.endsAt) > now))
+
+  const categoryMap = new Map(activeCategories.map((category) => [category.id, category]))
+  const mappedProducts: Product[] = activeProducts.map((product) => {
     const category = categoryMap.get(product.categoryId)
     const applicable = activeDiscounts.filter((discount) => discount.scope === 'all' || (discount.scope === 'category' && discount.categoryId === product.categoryId) || (discount.scope === 'product' && discount.productId === product.id))
     const percent = applicable.reduce((max, discount) => Math.max(max, discount.percent), 0)
@@ -161,7 +161,7 @@ export async function getStorefront(): Promise<{ categories: Category[]; product
     }
   })
 
-  const mappedCategories: Category[] = categoryRows.map((category) => ({
+  const mappedCategories: Category[] = activeCategories.map((category) => ({
     id: category.id,
     name: category.nameAr,
     description: category.descriptionAr,
@@ -170,7 +170,7 @@ export async function getStorefront(): Promise<{ categories: Category[]; product
     sortOrder: category.sortOrder,
     he: { name: category.nameHe, description: category.descriptionHe },
   }))
-  const storeSettings = normalizeSettings(settingRow?.value)
+  const storeSettings = normalizeSettings(settingRows.find((row) => row.key === 'store')?.value)
   const imageValues = [
     ...mappedCategories.map((category) => category.image),
     ...mappedProducts.flatMap((product) => [product.image, product.hover, ...product.gallery]),

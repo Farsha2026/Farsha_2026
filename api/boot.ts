@@ -95,7 +95,7 @@ app.onError((err, c) => {
 
 export default app;
 
-if (env.isProduction) {
+if (env.isProduction && !process.env.NETLIFY) {
   const { serve } = await import("@hono/node-server");
   const { serveStaticFiles } = await import("./lib/vite");
   serveStaticFiles(app);

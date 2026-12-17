@@ -1,36 +1,34 @@
-import { eq } from "drizzle-orm";
-import * as schema from "@db/schema";
 import type { InsertUser } from "@db/schema";
-import { getDb } from "./connection";
+import { nextNumericId, readCollection, writeCollection } from "../lib/store";
 import { env } from "../lib/env";
 
 export async function findUserByUnionId(unionId: string) {
-  const rows = await getDb()
-    .select()
-    .from(schema.users)
-    .where(eq(schema.users.unionId, unionId))
-    .limit(1);
-  return rows.at(0);
+  const users = await readCollection("users");
+  return users.find((user) => user.unionId === unionId);
 }
 
 export async function upsertUser(data: InsertUser) {
-  const values = { ...data };
-  const updateSet: Partial<InsertUser> = {
-    lastSignInAt: new Date(),
-    ...data,
-  };
+  const users = await readCollection("users");
+  const existing = users.find((user) => user.unionId === data.unionId);
+  const now = new Date();
+  const role = data.role === undefined && data.unionId && data.unionId === env.ownerUnionId ? ("admin" as const) : data.role;
 
-  if (
-    values.role === undefined &&
-    values.unionId &&
-    values.unionId === env.ownerUnionId
-  ) {
-    values.role = "admin";
-    updateSet.role = "admin";
+  if (existing) {
+    await writeCollection("users", users.map((user) => user.unionId === data.unionId
+      ? { ...user, ...data, role: role ?? user.role, lastSignInAt: now, updatedAt: now }
+      : user));
+    return;
   }
-
-  await getDb()
-    .insert(schema.users)
-    .values(values)
-    .onDuplicateKeyUpdate({ set: updateSet });
+  await writeCollection("users", [...users, {
+    id: nextNumericId(users),
+    unionId: data.unionId,
+    name: data.name ?? null,
+    email: data.email ?? null,
+    avatar: data.avatar ?? null,
+    passwordHash: data.passwordHash ?? null,
+    role: role ?? ("user" as const),
+    createdAt: now,
+    updatedAt: now,
+    lastSignInAt: now,
+  }]);
 }

@@ -5,3 +5,4 @@ dist/
 .tmp-*
 playwright-report/
 .playwright-cli/
+.data/
