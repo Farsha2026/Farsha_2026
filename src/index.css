@@ -36,27 +36,27 @@
     --font-body: 'Alexandria', 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif;
     --font-display: 'Alexandria', 'Noto Naskh Arabic', 'Times New Roman', serif;
     --font-calligraphy: 'Katibeh', 'Noto Naskh Arabic', serif;
-    --p-ivory: oklch(0.9608 0.0026 106.5); /* warm off-white #f4f4f2 */
-    --p-charcoal: oklch(0.205 0 0); /* soft architectural black #171717 */
-    --p-bone: oklch(0.944 0.003 85); /* stone alternate #f0efed */
-    --p-beige: oklch(0.802 0.035 82); /* natural taupe #cfc3b0 */
-    --p-paper: oklch(1 0 0);
-    --p-taupe: oklch(0.693 0.025 75); /* muted brown #a89f90 */
-    --p-clay: oklch(0.693 0.025 75);
-    --p-forest: oklch(0.205 0 0);
+    --p-ivory: #F5F1E8; /* 60% warm ivory — main backgrounds */
+    --p-charcoal: #49392F; /* 30% walnut brown — headings, nav, footer, structure */
+    --p-bone: #E9E1D5; /* supporting soft beige — cards, alternate sections */
+    --p-beige: #D8CBB6; /* supporting neutral — decorative accents */
+    --p-paper: #FFFFFF;
+    --p-taupe: #9A8570; /* warm taupe — muted accents */
+    --p-clay: #B87552; /* 10% muted terracotta — CTA, links, highlights */
+    --p-forest: #49392F; /* walnut — dark sections */
     --color-bg: var(--p-ivory);
     --color-surface: var(--p-paper);
     --color-text: var(--p-charcoal);
-    --color-muted: oklch(0.505 0 0); /* readable secondary #737373 */
+    --color-muted: #6E5F52; /* warm muted — 5:1 on ivory */
     --color-accent: var(--p-clay);
     --header-bg: var(--p-ivory);
     --header-text: var(--p-charcoal);
-    --button-bg: var(--p-charcoal);
-    --button-text: var(--p-ivory);
+    --button-bg: var(--p-clay);
+    --button-text: #FFFFFF;
     --card-bg: var(--p-bone);
-    --background: 50 33% 94%;
-    --foreground: 0 0% 20%;
-    --border: 42 12% 82%;
+    --background: 40 33% 94%;
+    --foreground: 25 21% 24%;
+    --border: 33 20% 84%;
     --radius: 0.5rem;
   }
   :root[lang='he'] {
