@@ -1,0 +1,102 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { ShoppingBag, X } from 'lucide-react'
+import { Route, Routes, useLocation } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import './App.css'
+import Footer from './components/Footer'
+import Header from './components/Header'
+import Overlays from './components/Overlays'
+import AboutPage from './pages/AboutPage'
+import CategoryPage from './pages/CategoryPage'
+import DesignPage from './pages/DesignPage'
+import Home from './pages/Home'
+import NotFound from './pages/NotFound'
+import ProductPage from './pages/ProductPage'
+import Login from './pages/Login'
+const AdminApp = lazy(() => import('./admin/AdminApp'))
+import { StoreProvider, useStore } from './store'
+import { formatNumber, whatsappLink } from './data'
+import { CatalogProvider, useCatalog } from './catalog'
+import { WhatsAppIcon } from './components/BrandIcons'
+
+function Intro() {
+  const [visible, setVisible] = useState(true)
+  const { t } = useTranslation()
+  useEffect(() => {
+    document.body.style.overflow = 'hidden'
+    const timer = setTimeout(() => { document.body.style.overflow = ''; setVisible(false) }, 2000)
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { document.body.style.overflow = ''; setVisible(false) } }
+    document.addEventListener('keydown', onKey)
+    return () => { clearTimeout(timer); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey) }
+  }, [])
+  if (!visible) return null
+  return <div className="intro-screen" role="dialog" aria-modal="true" aria-label={t('مقدمة فرشة')}>
+    <button onClick={() => { document.body.style.overflow = ''; setVisible(false) }} className="intro-skip">{t('تخطي')} <X size={15} /></button>
+    <img src="/images/farsha-logo.png" alt={t('فرشة — Farsha Furniture')} />
+    <span>FARSHA — FURNITURE</span>
+  </div>
+}
+
+function ScrollManager() {
+  const location = useLocation()
+  useEffect(() => {
+    const target = (location.state as { scrollTo?: string } | null)?.scrollTo
+    if (target) {
+      const timer = setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 120)
+      return () => clearTimeout(timer)
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [location.pathname, location.key])
+  return null
+}
+
+function StorefrontWhatsApp() {
+  const { settings } = useCatalog()
+  const { t } = useTranslation()
+  return <a className="floating-whatsapp" href={whatsappLink(t('مرحباً فرشة، أريد الاستفسار عن الأثاث.'), settings.contact.whatsappNumber)} target="_blank" rel="noreferrer" aria-label={t('التواصل عبر واتساب')}><WhatsAppIcon size={25} /></a>
+}
+
+function StorefrontCart() {
+  const { cart, setCartOpen } = useStore()
+  const { t } = useTranslation()
+  const count = cart.reduce((sum, item) => sum + item.qty, 0)
+  return <button className="floating-cart" onClick={() => setCartOpen(true)} aria-label={t('قائمة الطلب، {{count}} منتجات', { count: formatNumber(count) })}>
+    <ShoppingBag size={24} strokeWidth={1.5} />
+    <span className="floating-cart-count">{formatNumber(count)}</span>
+  </button>
+}
+
+export default function App() {
+  const { t, i18n } = useTranslation()
+  const { pathname } = useLocation()
+  const systemPage = pathname.startsWith('/admin') || pathname === '/login'
+
+  useEffect(() => {
+    const language = i18n.resolvedLanguage === 'he' ? 'he' : 'ar'
+    document.documentElement.lang = language
+    document.documentElement.dir = 'rtl'
+    document.title = t('فرشة للأثاث | Farsha Furniture')
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t('فرشة للأثاث — غرف نوم، كنب، خزائن وتفصيل حسب المساحة والذوق.'))
+  }, [i18n.resolvedLanguage, t])
+
+  return <CatalogProvider><StoreProvider>
+    {!systemPage && <Intro />}
+    <ScrollManager />
+    {!systemPage && <Header />}
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/category/:id" element={<CategoryPage />} />
+      <Route path="/product/:id" element={<ProductPage />} />
+      <Route path="/design" element={<DesignPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/admin-login" element={<Login />} />
+      <Route path="/admin.html/*" element={<Suspense fallback={<div className="admin-loading"><span>جارٍ تحميل لوحة التحكم…</span></div>}><AdminApp /></Suspense>} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+    {!systemPage && <Footer />}
+    {!systemPage && <Overlays />}
+    {!systemPage && <StorefrontWhatsApp />}
+    {!systemPage && <StorefrontCart />}
+  </StoreProvider></CatalogProvider>
+}

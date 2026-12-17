@@ -1,0 +1,324 @@
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Armchair, BadgeCheck, ChevronLeft, ChevronRight, MessageCircle, Move, Pause, PencilRuler, Play, Plus, Ruler, Send, Sofa, Store, Truck, UsersRound } from 'lucide-react'
+import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { whatsappLink } from '../data'
+import ProductCard from '../components/ProductCard'
+import { useCatalog } from '../catalog'
+
+const heroIcons = [Truck, Truck, Sofa, Ruler]
+
+const features = [
+  { title: 'خامات راقية وألوان تناسب ذوقك', text: 'تشكيلة من الأقمشة الفاخرة والألوان الهادئة، لتختار تفاصيل أثاثك بما يعكس ذوقك وأسلوب حياتك.', image: '/images/fabric-boucle.webp' },
+  { title: 'غرفة نومك، كما تخيّلتها', text: 'نراجع المساحة والمقاسات معك، ثم ننفّذ مجموعة متناسقة تجمع بين الراحة والجمال.', image: '/images/hero-bedroom.webp' },
+]
+
+const storePhotos = [
+  { image: '/images/hero-living.webp', alt: 'صالة واسعة بأثاث عاجي وتفاصيل خشبية', caption: 'تنسيقات صالة تجمع الراحة والخطوط الهادئة.' },
+  { image: '/images/hero-interior.webp', alt: 'ركن معيشة بألوان طبيعية وإضاءة دافئة', caption: 'ألوان وخامات تساعدك على تخيّل بيتك.' },
+  { image: '/images/hero-bedroom.webp', alt: 'غرفة نوم عاجية بسرير منجّد', caption: 'غرف نوم متكاملة بتفاصيل مصممة لمساحتك.' },
+  { image: '/images/banner-closet.webp', alt: 'خزانة ملابس مفتوحة بتنظيم داخلي', caption: 'خزائن وتوزيعات داخلية حسب استخدامك اليومي.' },
+  { image: '/images/dining-neutral.webp', alt: 'طاولة طعام بكراسٍ منجدة', caption: 'قطع مختارة لتكتمل أجواء بيتك.' },
+]
+
+export default function Home() {
+  const [slide, setSlide] = useState(0)
+  const [feature, setFeature] = useState(0)
+  const [tab, setTab] = useState('all')
+  const [storeSlide, setStoreSlide] = useState(0)
+  const [galleryPlaying, setGalleryPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const galleryTouch = useRef<number | null>(null)
+  const { t, i18n } = useTranslation()
+  const isHebrew = i18n.resolvedLanguage === 'he'
+  const { categories, products, settings } = useCatalog()
+  const reelBandRef = useRef<HTMLDivElement>(null)
+  const heroSlides = settings.hero.map((hero, index) => ({
+    image: hero.image,
+    icon: heroIcons[index] || Truck,
+    title: i18n.resolvedLanguage === 'he' ? [hero.titleHe, hero.titleLine2He] : [hero.titleAr, hero.titleLine2Ar],
+    text: i18n.resolvedLanguage === 'he' ? hero.textHe : hero.textAr,
+    cta: i18n.resolvedLanguage === 'he' ? hero.ctaHe : hero.ctaAr,
+    link: hero.link,
+  }))
+  const filtered = (tab === 'all' ? products : tab === 'rugs' ? products.filter((product) => product.categoryId.startsWith('rugs-')) : products.filter((product) => product.categoryId === tab)).slice(0, tab === 'all' ? 8 : 12)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setInterval(() => setSlide((current) => (current + 1) % heroSlides.length), 6500)
+    return () => clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    if (!galleryPlaying) return
+    const timer = setInterval(() => setStoreSlide((current) => (current + 1) % storePhotos.length), 5500)
+    return () => clearInterval(timer)
+  }, [galleryPlaying])
+
+  useEffect(() => {
+    const band = reelBandRef.current
+    if (!band || !categories.length) return
+    const cards = Array.from(band.querySelectorAll<HTMLElement>('.category-reel-card'))
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const pitch = 196
+    const total = cards.length * pitch
+    let offset = 0
+    let velocity = 0
+    let dragging = false
+    let moved = 0
+    let lastX = 0
+    let lastMove = 0
+    let previous = performance.now()
+    let onScreen = true
+    let raf = 0
+
+    const observer = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting }, { rootMargin: '120px' })
+    observer.observe(band)
+
+    const geometry = () => {
+      const width = band.clientWidth
+      const phone = width <= 600
+      const bandH = band.clientHeight
+      const u = Math.min(width / (phone ? 640 : 1440), bandH / 386, 1.15)
+      return { width, phone, bandH, u }
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      dragging = true
+      moved = 0
+      velocity = 0
+      lastX = event.clientX
+      lastMove = performance.now()
+      band.classList.add('is-dragging')
+      try { band.setPointerCapture(event.pointerId) } catch { /* Synthetic or already-released pointer. */ }
+    }
+    const onPointerMove = (event: PointerEvent) => {
+      if (!dragging) return
+      const now = performance.now()
+      const dx = event.clientX - lastX
+      const dt = Math.max(1, now - lastMove) / 1000
+      lastX = event.clientX
+      lastMove = now
+      moved += Math.abs(dx)
+      offset -= dx / geometry().u
+      velocity = -(dx / geometry().u) / dt
+    }
+    const endDrag = () => { dragging = false; band.classList.remove('is-dragging') }
+    const onClickCapture = (event: MouseEvent) => {
+      if (moved > 8) { event.preventDefault(); event.stopPropagation() }
+    }
+    band.addEventListener('pointerdown', onPointerDown)
+    band.addEventListener('pointermove', onPointerMove)
+    band.addEventListener('pointerup', endDrag)
+    band.addEventListener('pointercancel', endDrag)
+    band.addEventListener('click', onClickCapture, true)
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame)
+      const dt = Math.min(0.05, (now - previous) / 1000)
+      previous = now
+      if (!onScreen) return
+      const { width, phone, bandH, u } = geometry()
+      const norm = (phone ? 640 : 1440) / 2 - 14
+      if (!dragging) {
+        if (!reduceMotion) offset += 50 * dt
+        if (Math.abs(velocity) > 2) { offset += velocity * dt; velocity *= Math.exp(-3 * dt) } else velocity = 0
+      }
+      const base = ((offset % total) + total) % total
+      for (const card of cards) {
+        const index = Number(card.dataset.index)
+        let t = index * pitch - base
+        t = ((t + total / 2) % total + total) % total - total / 2
+        const xu = t * (1 + 0.083 * (t / norm) ** 2)
+        if (Math.abs(xu) > norm + 240) { card.style.display = 'none'; continue }
+        card.style.display = ''
+        const d = Math.abs(xu) / norm
+        const w = 170 + 48 * d * d
+        const hL = 280 + 92 * Math.pow(Math.abs(xu - w / 2) / norm, 2.6)
+        const hR = 280 + 92 * Math.pow(Math.abs(xu + w / 2) / norm, 2.6)
+        const pw = w * u
+        const pl = hL * u
+        const pr = hR * u
+        const ph = Math.max(pl, pr)
+        const cy = bandH / 2 - 12 * d * d * u
+        const radius = Math.max(0, Math.min(15 * u, pw / 2.2, pl / 2.2, pr / 2.2))
+        const yTL = (ph - pl) / 2
+        const yBL = yTL + pl
+        const yTR = (ph - pr) / 2
+        const yBR = yTR + pr
+        card.style.width = `${pw}px`
+        card.style.height = `${ph}px`
+        card.style.transform = `translate(${width / 2 + xu * u - pw / 2}px, ${cy - ph / 2}px)`
+        card.style.clipPath = `path("M ${radius} ${yTL} L ${pw - radius} ${yTR} Q ${pw} ${yTR} ${pw} ${yTR + radius} L ${pw} ${yBR - radius} Q ${pw} ${yBR} ${pw - radius} ${yBR} L ${radius} ${yBL} Q 0 ${yBL} 0 ${yBL - radius} L 0 ${yTL + radius} Q 0 ${yTL} ${radius} ${yTL} Z")`
+        const label = card.lastElementChild as HTMLElement | null
+        if (label) label.style.bottom = `${(ph - Math.min(pl, pr)) / 2 + 12 * u}px`
+      }
+    }
+    raf = requestAnimationFrame(frame)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+      band.removeEventListener('pointerdown', onPointerDown)
+      band.removeEventListener('pointermove', onPointerMove)
+      band.removeEventListener('pointerup', endDrag)
+      band.removeEventListener('pointercancel', endDrag)
+      band.removeEventListener('click', onClickCapture, true)
+    }
+  }, [categories])
+
+  const current = heroSlides[slide]
+  const HeroIcon = current.icon
+  const hasHeroOverlay = Boolean(current.title[0] || current.title[1] || current.text || current.cta)
+
+  return <main>
+    <section className={`hero-slider ${slide === 0 ? 'hero-brand-slide' : ''}`} aria-label={t('عروض فرشة الرئيسية')}>
+      {heroSlides.map((item, index) => <img key={item.image} className={`hero-image ${slide === index ? 'is-active' : ''}`} src={item.image} alt={index === 0 ? t('غرفة معيشة فاخرة بأثاث عاجي') : ''} aria-hidden={slide !== index} />)}
+      <div className="hero-shade" />
+      {slide === 0 ? <div className="hero-content hero-brand-content" key="brand">
+        <h1 className="sr-only">{t('فرشة للأثاث')}</h1>
+        <img className="hero-brand-logo" src="/images/farsha-logo-light.png" alt={t('فرشة — Farsha Furniture')} />
+        <p>{t('فخامة هادئة، تُفصَّل لبيتك.')}</p>
+      </div> : hasHeroOverlay ? <div className="hero-content" key={slide}>
+        <HeroIcon className="hero-icon" size={72} strokeWidth={1} />
+        {(current.title[0] || current.title[1]) && <h1>{current.title[0]}{current.title[1] && <><br /><span>{current.title[1]}</span></>}</h1>}
+        {current.text && <p>{current.text}</p>}
+        {current.cta && <Link className="hero-cta" to={current.link || '/category/all'}>{current.cta}<ArrowLeft size={18} /></Link>}
+      </div> : null}
+      <button className="hero-arrow hero-arrow-next" onClick={() => setSlide((slide + 1) % heroSlides.length)} aria-label={t('الشريحة التالية')}><ChevronRight size={25} /></button>
+      <button className="hero-arrow hero-arrow-prev" onClick={() => setSlide((slide - 1 + heroSlides.length) % heroSlides.length)} aria-label={t('الشريحة السابقة')}><ChevronLeft size={25} /></button>
+      <div className="hero-dots" aria-label={t('اختيار الشريحة')}>{heroSlides.map((_, index) => <button key={index} className={slide === index ? 'active' : ''} onClick={() => setSlide(index)} aria-label={t('الشريحة {{number}}', { number: index + 1 })} aria-current={slide === index ? 'true' : undefined} />)}</div>
+    </section>
+
+    <section className="category-section" aria-labelledby="category-title">
+      <div className="section-heading category-heading container-wide">
+        <div><h2 id="category-title">{t('أثاث يليق ببيتك')}</h2><p>{t('اختر القسم، واكتشف القطعة التي تكمل مساحتك.')}</p></div>
+        <Link to="/category/all">{t('كل الأقسام')} <ArrowLeft size={16} /></Link>
+      </div>
+      <div className="category-reel">
+        <div className="category-reel-band" ref={reelBandRef} role="group" aria-label={t('أقسام المتجر')}>
+          {Array.from({ length: 5 }).flatMap((_, copy) => categories.map((category, index) => {
+            const duplicate = copy > 0
+            return <Link to={`/category/${category.id}`} className="category-reel-card" key={`${copy}-${category.id}`} data-index={copy * categories.length + index} aria-hidden={duplicate || undefined} tabIndex={duplicate ? -1 : undefined}>
+              <img src={category.image} alt={duplicate ? '' : t(category.name)} draggable={false} />
+              <span className="category-reel-label">{t(category.name)}</span>
+            </Link>
+          }))}
+        </div>
+      </div>
+    </section>
+
+    <section className="design-service container-wide" aria-labelledby="design-service-title">
+      <div className="design-service-copy">
+        <div className="design-service-main">
+          <PencilRuler size={31} strokeWidth={1.2} />
+          <span>{t('مساحتك، على مقاسك')}</span>
+          <h2 id="design-service-title">{t('تصميم حسب ذوقك')}</h2>
+          <p>{t('أدخل مقاسات غرفتك، رتّب القطع داخل مخطط تفاعلي، وأرسل لنا احتياجك لنراجع معك التفاصيل والخامات.')}</p>
+        </div>
+        <div className="design-service-actions">
+          <ul>
+            <li><Ruler size={18} /><span>{t('مقاسات حقيقية ومساحة محسوبة')}</span></li>
+            <li><Move size={18} /><span>{t('تحريك وتدوير القطع بسهولة')}</span></li>
+            <li><Send size={18} /><span>{t('رابط يحفظ الرسمة والمقاسات')}</span></li>
+          </ul>
+          <Link to="/design">{t('ابدأ تصميم غرفتك')}<ArrowLeft size={18} /></Link>
+        </div>
+      </div>
+    </section>
+
+    <section className="products-section container-wide" aria-labelledby="products-title">
+      <h2 className="sr-only" id="products-title">{t('منتجات فرشة')}</h2>
+      <div className="product-tabs" role="tablist" aria-label={t('تصفية المنتجات')}>
+        {[['all', 'أحدث المنتجات'], ['master', 'غرف نوم'], ['wardrobes', 'خزائن مبتكرة'], ['sofas', 'كنب'], ['rugs', 'سجاد']].map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{t(label)}</button>)}
+      </div>
+      <div className="products-grid" role="tabpanel">{filtered.map((product) => <ProductCard key={product.id} product={product} showAddButton={false} />)}</div>
+      <div className="section-more"><Link to={tab === 'all' ? '/category/all' : tab === 'rugs' ? '/category/rugs-rectangular' : `/category/${tab}`}>{t('عرض كل المنتجات')} <ArrowLeft size={17} /></Link></div>
+    </section>
+
+    <section className="feature-slider" style={{ backgroundImage: `url(${features[feature].image})` }} aria-label={t('تفاصيل الخامات والتفصيل')}>
+      <div className="feature-overlay" />
+      <div className="feature-content" key={feature}>
+        <h2>{t(features[feature].title)}</h2>
+        <p>{t(features[feature].text)}</p>
+        <Link to={feature === 0 ? '/product/noa-sofa' : '/category/master'}>{t('اكتشف التفاصيل')} <ArrowLeft size={18} /></Link>
+      </div>
+      <div className="feature-dots">{features.map((_, index) => <button key={index} className={feature === index ? 'active' : ''} onClick={() => setFeature(index)} aria-label={t('عرض التفصيل {{number}}', { number: index + 1 })} />)}</div>
+      <button className="feature-arrow next" onClick={() => setFeature((feature + 1) % features.length)} aria-label={t('التالي')}><ChevronRight size={24} /></button>
+      <button className="feature-arrow prev" onClick={() => setFeature((feature - 1 + features.length) % features.length)} aria-label={t('السابق')}><ChevronLeft size={24} /></button>
+    </section>
+
+    <section className="double-banners container-wide" aria-label={t('خدمات فرشة')}>
+      <Link to="/category/master" className="fixed-banner">
+        <img src="/images/banner-bedroom.webp" alt={t('غرفة نوم عاجية')} loading="lazy" />
+        <span className="banner-shade" />
+        <div><small>{t('من الفكرة إلى الغرفة')}</small><h2>{t('غرفة نوم')}<br />{t('تبدأ من مساحتك')}</h2><span className="banner-link">{t('اكتشف المجموعة')} <ArrowLeft size={17} /></span></div>
+      </Link>
+      <Link to="/category/wardrobes" className="fixed-banner">
+        <img src="/images/banner-closet.webp" alt={t('خزانة ملابس بتفاصيل بيج')} loading="lazy" />
+        <span className="banner-shade" />
+        <div><small>{t('تنظيم مصمم لك')}</small><h2>{t('خزائن تُفصّل')}<br />{t('لتنظيم يومك')}</h2><span className="banner-link">{t('صمّم خزانتك')} <ArrowLeft size={17} /></span></div>
+      </Link>
+    </section>
+
+    <section className="process-section" aria-labelledby="process-title">
+      <div className="process-inner container-wide">
+        <div className="process-heading">
+          <span>{t('رحلتك مع فرشة')}</span>
+          <h2 id="process-title">{t('من المساحة')}<br />{t('إلى بيتك.')}</h2>
+        </div>
+        <div className="process-steps">
+          {[
+            { icon: Store, number: '01', title: 'نفهم مساحتك', text: 'نبدأ بالمقاسات وطريقة استخدامك للمكان.' },
+            { icon: UsersRound, number: '02', title: 'نراجع اختيارك', text: 'خامات وألوان واضحة قبل بدء التنفيذ.' },
+            { icon: Armchair, number: '03', title: 'ننفّذ التفاصيل', text: 'متابعة دقيقة لكل قطعة حتى تكتمل.' },
+            { icon: BadgeCheck, number: '04', title: 'نوصل ونركّب', text: 'تنسيق مسبق وتسليم يليق بتجربتك.' },
+          ].map((item) => <article className="process-step" key={item.number}>
+            <div className="process-step-top"><span dir="ltr">{item.number}</span><item.icon size={22} strokeWidth={1.25} /></div>
+            <h3>{t(item.title)}</h3>
+            <p>{t(item.text)}</p>
+          </article>)}
+        </div>
+      </div>
+    </section>
+
+    <section className="store-gallery container-wide" aria-labelledby="store-gallery-title">
+      <div className="gallery-heading">
+        <div><h2 id="store-gallery-title">{t('معرض صور المتجر')}</h2><p>{t('مساحات وتفاصيل تساعدك على تخيّل القطعة في بيتك.')}</p></div>
+        <span dir="ltr">{storeSlide + 1} / {storePhotos.length}</span>
+      </div>
+      <div className="gallery-viewport" onTouchStart={(event) => { galleryTouch.current = event.touches[0].clientX }} onTouchEnd={(event) => {
+        if (galleryTouch.current === null) return
+        const distance = event.changedTouches[0].clientX - galleryTouch.current
+        if (Math.abs(distance) > 45) {
+          setGalleryPlaying(false)
+          setStoreSlide((current) => distance < 0 ? (current + 1) % storePhotos.length : (current - 1 + storePhotos.length) % storePhotos.length)
+        }
+        galleryTouch.current = null
+      }}>
+        <div className="gallery-track" style={{ transform: `translateX(-${storeSlide * 100}%)` }} dir="ltr">
+          {storePhotos.map((photo, index) => <figure className="gallery-slide" key={photo.image} aria-hidden={storeSlide !== index}>
+            <img src={photo.image} alt={t(photo.alt)} loading="lazy" />
+            <figcaption dir="rtl">{t(photo.caption)}</figcaption>
+          </figure>)}
+        </div>
+        <button className="gallery-arrow gallery-next" onClick={() => { setGalleryPlaying(false); setStoreSlide((storeSlide + 1) % storePhotos.length) }} aria-label={t('الصورة التالية')}><ChevronRight size={24} /></button>
+        <button className="gallery-arrow gallery-prev" onClick={() => { setGalleryPlaying(false); setStoreSlide((storeSlide - 1 + storePhotos.length) % storePhotos.length) }} aria-label={t('الصورة السابقة')}><ChevronLeft size={24} /></button>
+        <button className="gallery-play" onClick={() => setGalleryPlaying(!galleryPlaying)} aria-label={t(galleryPlaying ? 'إيقاف التشغيل التلقائي' : 'تشغيل المعرض تلقائياً')}>{galleryPlaying ? <Pause size={18} /> : <Play size={18} />}</button>
+      </div>
+      <div className="gallery-thumbnails" aria-label={t('اختيار صورة المعرض')}>{storePhotos.map((photo, index) => <button key={photo.image} className={storeSlide === index ? 'active' : ''} onClick={() => { setGalleryPlaying(false); setStoreSlide(index) }} aria-label={t('عرض الصورة {{number}}', { number: index + 1 })} aria-current={storeSlide === index ? 'true' : undefined}><img src={photo.image} alt="" loading="lazy" /></button>)}</div>
+    </section>
+
+    <section className="faq-section container-wide" id="faq" aria-labelledby="faq-title">
+      <div className="faq-intro"><span>{t('قبل أن تختار')}</span><h2 id="faq-title">{t('إجابات واضحة')}<br />{t('لتفاصيل مطمئنة.')}</h2><p>{t('كل ما تحتاج معرفته عن التفصيل والمقاسات والتنفيذ والتوصيل.')}</p><a href={whatsappLink(t('مرحباً فرشة، لدي استفسار عن تفصيل الأثاث.'), settings.contact.whatsappNumber)} target="_blank" rel="noreferrer">{t('لديك سؤال آخر؟')} <MessageCircle size={17} /></a></div>
+      <div className="faq-list">{settings.faqs.map((faq, index) => <details key={faq.id} open={index === 0}>
+        <summary><span>{isHebrew ? faq.questionHe : faq.questionAr}</span><Plus size={20} /></summary>
+        <p>{isHebrew ? faq.answerHe : faq.answerAr}</p>
+      </details>)}</div>
+    </section>
+
+    <section className="closing-cta">
+      <div><span>{t('فرشة — FARSHA')}</span><h2>{t('قطعة تُحبّها،')}<br />{t('وبيتٌ يكتمل بها.')}</h2></div>
+      <Link to="/category/all">{t('ابدأ جولتك')} <ArrowRight size={19} /></Link>
+    </section>
+  </main>
+}

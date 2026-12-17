@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react'
+import { ArrowDown, ArrowUp, CircleHelp, LoaderCircle, LockKeyhole, Plus, Save, Trash2 } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { toast } from 'sonner'
+import { trpc } from '../providers/trpc'
+import type { SettingsInput } from '../../contracts/admin'
+import ImageField from './ImageField'
+import AdminLoading from './AdminLoading'
+
+export default function ContentPage() {
+  const query = trpc.admin.settings.useQuery()
+  const [form, setForm] = useState<SettingsInput | null>(null)
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
+  const navigate = useNavigate()
+  const utils = trpc.useUtils()
+  const save = trpc.admin.updateSettings.useMutation()
+  const changePassword = trpc.auth.changePassword.useMutation()
+  useEffect(() => { if (query.data && !form) setForm(query.data) }, [query.data, form])
+  if (!form) return <AdminLoading />
+
+  const updateContact = (key: keyof SettingsInput['contact'], value: string) => setForm((current) => current ? { ...current, contact: { ...current.contact, [key]: value } } : current)
+  const updateHero = (index: number, key: keyof SettingsInput['hero'][number], value: string) => setForm((current) => current ? { ...current, hero: current.hero.map((hero, heroIndex) => heroIndex === index ? { ...hero, [key]: value } : hero) } : current)
+  const addHero = () => setForm((current) => current ? { ...current, hero: [...current.hero, { image: '', titleAr: '', titleLine2Ar: '', titleHe: '', titleLine2He: '', textAr: '', textHe: '', ctaAr: '', ctaHe: '', link: '/category/all' }] } : current)
+  const removeHero = (index: number) => {
+    if (form && form.hero.length <= 2) { toast.error('يجب إبقاء شريحتين على الأقل'); return }
+    setForm((current) => current ? { ...current, hero: current.hero.filter((_, heroIndex) => heroIndex !== index) } : current)
+  }
+  const moveHero = (index: number, direction: -1 | 1) => setForm((current) => {
+    if (!current) return current
+    const target = index + direction
+    if (target < 1 || target >= current.hero.length) return current
+    const hero = [...current.hero]
+    ;[hero[index], hero[target]] = [hero[target], hero[index]]
+    return { ...current, hero }
+  })
+  const updateFaq = (index: number, key: 'questionAr' | 'questionHe' | 'answerAr' | 'answerHe', value: string) => setForm((current) => current ? { ...current, faqs: current.faqs.map((faq, faqIndex) => faqIndex === index ? { ...faq, [key]: value } : faq) } : current)
+  const addFaq = () => setForm((current) => current ? { ...current, faqs: [...current.faqs, { id: `faq-${Date.now().toString(36)}`, questionAr: '', questionHe: '', answerAr: '', answerHe: '' }] } : current)
+  const removeFaq = (index: number) => {
+    if (form.faqs.length === 1) { toast.error('يجب إبقاء سؤال واحد على الأقل'); return }
+    setForm((current) => current ? { ...current, faqs: current.faqs.filter((_, faqIndex) => faqIndex !== index) } : current)
+  }
+  const moveFaq = (index: number, direction: -1 | 1) => setForm((current) => {
+    if (!current) return current
+    const target = index + direction
+    if (target < 0 || target >= current.faqs.length) return current
+    const faqs = [...current.faqs]
+    ;[faqs[index], faqs[target]] = [faqs[target], faqs[index]]
+    return { ...current, faqs }
+  })
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    try {
+      await save.mutateAsync(form)
+      await Promise.all([utils.admin.settings.invalidate(), utils.catalog.storefront.invalidate()])
+      toast.success('تم حفظ المحتوى والإعدادات')
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'تعذر حفظ الإعدادات') }
+  }
+
+  const submitPasswordChange = async () => {
+    if (passwordForm.newPassword.length < 10) { toast.error('كلمة المرور الجديدة يجب أن تكون 10 أحرف على الأقل'); return }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) { toast.error('تأكيد كلمة المرور غير مطابق'); return }
+    try {
+      await changePassword.mutateAsync({ currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword })
+      await utils.auth.me.invalidate()
+      toast.success('تم تغيير كلمة المرور. سجّل الدخول من جديد.')
+      navigate('/admin-login')
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'تعذر تغيير كلمة المرور') }
+  }
+
+  return <form className="admin-page admin-editor" onSubmit={submit}>
+    <div className="admin-page-heading"><div><h1>المحتوى والإعدادات</h1><p>واجهة المتجر الرئيسية ووسائل التواصل بالعربية والعبرية.</p></div><button className="admin-button" disabled={save.isPending}>{save.isPending ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}حفظ التعديلات</button></div>
+    <section className="admin-panel admin-form-section"><div className="admin-section-heading"><h2>وسائل التواصل</h2><p>تستخدم في أزرار واتساب والفوتر وروابط الهاتف وإنستغرام.</p></div><div className="admin-form-grid">
+      <label className="admin-field"><span>رقم واتساب الدولي بدون +</span><input required dir="ltr" value={form.contact.whatsappNumber} onChange={(event) => updateContact('whatsappNumber', event.target.value)} /></label>
+      <label className="admin-field"><span>رقم الهاتف الدولي</span><input required dir="ltr" value={form.contact.phoneInternational} onChange={(event) => updateContact('phoneInternational', event.target.value)} /></label>
+      <label className="admin-field"><span>رقم الهاتف للعرض</span><input required dir="ltr" value={form.contact.phoneDisplay} onChange={(event) => updateContact('phoneDisplay', event.target.value)} /></label>
+      <label className="admin-field"><span>رابط إنستغرام</span><input required type="url" dir="ltr" value={form.contact.instagram} onChange={(event) => updateContact('instagram', event.target.value)} /></label>
+    </div></section>
+    <section className="admin-panel admin-form-section admin-faq-editor"><div className="admin-section-heading"><div><h2>الأسئلة والأجوبة</h2><p>أضف الأسئلة وعدّلها ورتّب ظهورها في الصفحة الرئيسية بالعربية والعبرية.</p></div><button type="button" className="admin-button secondary" onClick={addFaq} disabled={form.faqs.length >= 20}><Plus size={17} />إضافة سؤال</button></div>
+      <div className="admin-faq-list">{form.faqs.map((faq, index) => <article className="admin-faq-item" key={faq.id}>
+        <div className="admin-faq-item-heading"><div><CircleHelp size={18} /><strong>السؤال {index + 1}</strong></div><div className="admin-faq-actions">
+          <button type="button" onClick={() => moveFaq(index, -1)} disabled={index === 0} aria-label={`تقديم السؤال ${index + 1}`}><ArrowUp size={17} /></button>
+          <button type="button" onClick={() => moveFaq(index, 1)} disabled={index === form.faqs.length - 1} aria-label={`تأخير السؤال ${index + 1}`}><ArrowDown size={17} /></button>
+          <button type="button" className="danger" onClick={() => removeFaq(index)} aria-label={`حذف السؤال ${index + 1}`}><Trash2 size={17} /></button>
+        </div></div>
+        <div className="admin-form-grid">
+          <label className="admin-field"><span>السؤال بالعربية</span><input required value={faq.questionAr} onChange={(event) => updateFaq(index, 'questionAr', event.target.value)} /></label>
+          <label className="admin-field"><span>השאלה בעברית</span><input required dir="rtl" value={faq.questionHe} onChange={(event) => updateFaq(index, 'questionHe', event.target.value)} /></label>
+          <label className="admin-field"><span>الإجابة بالعربية</span><textarea required rows={3} value={faq.answerAr} onChange={(event) => updateFaq(index, 'answerAr', event.target.value)} /></label>
+          <label className="admin-field"><span>התשובה בעברית</span><textarea required rows={3} dir="rtl" value={faq.answerHe} onChange={(event) => updateFaq(index, 'answerHe', event.target.value)} /></label>
+        </div>
+      </article>)}</div>
+    </section>
+    <section className="admin-panel admin-form-section"><div className="admin-section-heading"><div><h2>تغيير كلمة المرور</h2><p>بعد التغيير سيتم تسجيل خروجك من جميع الجلسات.</p></div><LockKeyhole size={20} /></div><div className="admin-form-grid three">
+      <label className="admin-field"><span>كلمة المرور الحالية</span><input type="password" autoComplete="current-password" dir="ltr" value={passwordForm.currentPassword} onChange={(event) => setPasswordForm((current) => ({ ...current, currentPassword: event.target.value }))} /></label>
+      <label className="admin-field"><span>كلمة المرور الجديدة</span><input type="password" autoComplete="new-password" dir="ltr" value={passwordForm.newPassword} onChange={(event) => setPasswordForm((current) => ({ ...current, newPassword: event.target.value }))} /></label>
+      <label className="admin-field"><span>تأكيد كلمة المرور الجديدة</span><input type="password" autoComplete="new-password" dir="ltr" value={passwordForm.confirmPassword} onChange={(event) => setPasswordForm((current) => ({ ...current, confirmPassword: event.target.value }))} /></label>
+    </div><button type="button" className="admin-button secondary" disabled={changePassword.isPending} onClick={() => void submitPasswordChange()}>{changePassword.isPending ? <LoaderCircle className="spin" size={17} /> : <LockKeyhole size={17} />}تغيير كلمة المرور</button></section>
+    <section className="admin-panel admin-form-section"><div className="admin-section-heading"><div><h2>شرائح الواجهة الرئيسية</h2><p>الشريحة الأولى تعرض اللوجو فقط. اترك نصوص أي شريحة فارغة لتظهر الصورة وحدها دون نص.</p></div><button type="button" className="admin-button secondary" onClick={addHero} disabled={form.hero.length >= 6}><Plus size={17} />إضافة شريحة</button></div>
+    {form.hero.map((hero, index) => <article className="admin-hero-slide" key={index}>
+      <div className="admin-hero-slide-heading"><strong>{index === 0 ? 'الشريحة 1 — اللوجو' : `الشريحة ${index + 1}`}</strong>{index > 0 && <div className="admin-faq-actions">
+        <button type="button" onClick={() => moveHero(index, -1)} disabled={index <= 1} aria-label={`تقديم الشريحة ${index + 1}`}><ArrowUp size={17} /></button>
+        <button type="button" onClick={() => moveHero(index, 1)} disabled={index === form.hero.length - 1} aria-label={`تأخير الشريحة ${index + 1}`}><ArrowDown size={17} /></button>
+        <button type="button" className="danger" onClick={() => removeHero(index)} aria-label={`حذف الشريحة ${index + 1}`}><Trash2 size={17} /></button>
+      </div>}</div>
+      <div className="admin-hero-editor"><ImageField label={`صورة الشريحة ${index + 1}`} value={hero.image} onChange={(value) => updateHero(index, 'image', value)} />{index === 0 ? <p className="admin-inline-note">هذه الشريحة تعرض اللوجو مع عبارة الموقع فقط — غيّر صورتها من هنا، وأضف شرائح بعدها للعناوين والنصوص.</p> : <div className="admin-form-grid">
+      <label className="admin-field"><span>العنوان الأول بالعربية</span><input value={hero.titleAr} onChange={(event) => updateHero(index, 'titleAr', event.target.value)} /></label>
+      <label className="admin-field"><span>הכותרת הראשונה בעברית</span><input value={hero.titleHe} onChange={(event) => updateHero(index, 'titleHe', event.target.value)} /></label>
+      <label className="admin-field"><span>العنوان الثاني بالعربية</span><input value={hero.titleLine2Ar} onChange={(event) => updateHero(index, 'titleLine2Ar', event.target.value)} /></label>
+      <label className="admin-field"><span>הכותרת השנייה בעברית</span><input value={hero.titleLine2He} onChange={(event) => updateHero(index, 'titleLine2He', event.target.value)} /></label>
+      <label className="admin-field"><span>النص بالعربية</span><textarea rows={3} value={hero.textAr} onChange={(event) => updateHero(index, 'textAr', event.target.value)} /></label>
+      <label className="admin-field"><span>הטקסט בעברית</span><textarea rows={3} value={hero.textHe} onChange={(event) => updateHero(index, 'textHe', event.target.value)} /></label>
+      <label className="admin-field"><span>نص الزر بالعربية</span><input value={hero.ctaAr} onChange={(event) => updateHero(index, 'ctaAr', event.target.value)} /></label>
+      <label className="admin-field"><span>טקסט הכפתור בעברית</span><input value={hero.ctaHe} onChange={(event) => updateHero(index, 'ctaHe', event.target.value)} /></label>
+      <label className="admin-field wide"><span>رابط الزر</span><input dir="ltr" placeholder="/category/all" value={hero.link} onChange={(event) => updateHero(index, 'link', event.target.value)} /></label>
+    </div>}</div>
+    </article>)}</section>
+    <button className="admin-button admin-save-wide" disabled={save.isPending}><Save size={17} />حفظ ونشر المحتوى</button>
+  </form>
+}

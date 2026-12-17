@@ -1,0 +1,120 @@
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Heart, Maximize2, Minus, Plus, RotateCcw, Ruler, Share2, ShieldCheck, ShoppingBag, Star, Truck, X } from 'lucide-react'
+import { Link, useParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import ProductCard from '../components/ProductCard'
+import { formatNumber, formatPrice, formatStorePrice, getProductUnitPrice, whatsappLink } from '../data'
+import { useStore } from '../store'
+import { useCatalog } from '../catalog'
+import { trpc } from '../providers/trpc'
+import NotFound from './NotFound'
+
+export default function ProductPage() {
+  const { id } = useParams()
+  const { products, settings } = useCatalog()
+  const product = products.find((item) => item.id === id)
+  const store = useStore()
+  const { t, i18n } = useTranslation()
+  const createOrder = trpc.catalog.createOrder.useMutation()
+  const [image, setImage] = useState(0)
+  const [color, setColor] = useState('')
+  const [size, setSize] = useState('')
+  const [qty, setQty] = useState(1)
+  const [lightbox, setLightbox] = useState(false)
+
+  useEffect(() => {
+    setImage(0); setQty(1); setLightbox(false)
+    if (product) { setColor(product.colors[0].name); setSize(product.sizes[0]) }
+  }, [id, product?.id])
+
+  useEffect(() => {
+    if (!lightbox) return
+    document.body.style.overflow = 'hidden'
+    const focusTimer = setTimeout(() => document.querySelector<HTMLElement>('.lightbox-close')?.focus(), 50)
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightbox(false)
+      if (event.key === 'ArrowLeft') setImage((current) => (current + 1) % (product?.gallery.length || 1))
+      if (event.key === 'ArrowRight') setImage((current) => (current - 1 + (product?.gallery.length || 1)) % (product?.gallery.length || 1))
+    }
+    document.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = ''; clearTimeout(focusTimer); document.removeEventListener('keydown', onKey) }
+  }, [lightbox, product])
+
+  const related = useMemo(() => {
+    if (!product) return []
+    return [...products.filter((item) => item.categoryId === product.categoryId && item.id !== product.id), ...products.filter((item) => item.categoryId !== product.categoryId)].slice(0, 4)
+  }, [product, products])
+
+  if (!product) return <NotFound />
+
+  const favorite = store.favorites.includes(product.id)
+  const currentPrice = getProductUnitPrice(product, size)
+  const currentOldPrice = currentPrice === product.price ? product.oldPrice : undefined
+  const discount = currentOldPrice ? Math.round((1 - currentPrice / currentOldPrice) * 100) : 0
+  const name = t(product.name)
+  const hasSpecifications = Boolean(product.dimensions.trim() || product.materials.trim())
+  const hasCare = Boolean(product.care.trim())
+  const hasDelivery = Boolean(product.delivery.trim())
+  const productUrl = window.location.href
+  const productImageUrl = new URL(product.image, window.location.origin).href
+  const orderText = `${t('مرحباً فرشة، أريد طلب:')} ${name}\n${productUrl}\n${productImageUrl}`
+  const share = async () => {
+    const data = { title: name, text: t(product.description), url: window.location.href }
+    try {
+      if (navigator.share) await navigator.share(data)
+      else { await navigator.clipboard.writeText(window.location.href); store.notify(t('تم نسخ رابط المنتج')) }
+    } catch { /* Sharing was cancelled. */ }
+  }
+
+  return <main className="internal-page product-page">
+    <div className="container-wide">
+      <nav className="breadcrumbs" aria-label={t('مسار الصفحة')}><Link to="/">{t('الرئيسية')}</Link><ChevronLeft size={14} /><Link to={`/category/${product.categoryId}`}>{t(product.category)}</Link><ChevronLeft size={14} /><span>{name}</span></nav>
+      <div className="product-layout">
+        <section className="product-gallery" aria-label={t('صور المنتج')}>
+          <button className="product-main-image" onClick={() => setLightbox(true)} aria-label={t('تكبير صورة المنتج')}>
+            <img src={product.gallery[image]} alt={`${name} — ${t('عرض الصورة {{number}}', { number: formatNumber(image + 1) })}`} />
+            <span><Maximize2 size={17} />{t('تكبير الصورة')}</span>
+            {product.badge && <b>{t(product.badge)}</b>}
+          </button>
+          <div className="product-thumbnails">{product.gallery.map((src, index) => <button key={src} className={image === index ? 'active' : ''} onClick={() => setImage(index)} aria-label={t('عرض الصورة {{number}}', { number: formatNumber(index + 1) })} aria-current={image === index ? 'true' : undefined}><img src={src} alt="" /></button>)}</div>
+        </section>
+
+        <section className="product-details" aria-labelledby="product-title">
+          <div className="product-detail-top"><Link to={`/category/${product.categoryId}`}>{t(product.category)}</Link><div><button className="icon-button" onClick={share} aria-label={t('مشاركة المنتج')}><Share2 size={19} /></button><button className={`icon-button ${favorite ? 'is-favorite' : ''}`} onClick={() => store.toggleFavorite(product.id)} aria-label={t(favorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة')}><Heart size={20} fill={favorite ? 'currentColor' : 'none'} /></button></div></div>
+          <h1 id="product-title">{name}</h1>
+          <div className="product-rating"><span><Star size={15} fill="currentColor" />{formatNumber(product.rating)}</span><span>({formatNumber(product.reviews)} {t('تقييماً')})</span><i /><span className="availability"><Check size={14} />{t('متاح للتفصيل')}</span></div>
+          <div className="detail-price">{currentPrice > 0 && product.pricePrefix && <span>{t(product.pricePrefix)}</span>}<strong>{formatStorePrice(currentPrice)}</strong>{currentPrice > 0 && currentOldPrice && <><del>{formatPrice(currentOldPrice)}</del><b>{t('خصم {{discount}}٪', { discount: formatNumber(discount) })}</b></>}</div>
+          <p className="price-note">{t(currentPrice > 0 ? 'السعر المبدئي للخامة والمقاس المختارين، ويُؤكد قبل التنفيذ.' : 'السعر يُحدَّد عند التواصل حسب المقاس والخامة المختارة.')}</p>
+          <p className="product-description">{t(product.description)}</p>
+
+          {!product.hideColorOption && <fieldset className="option-group product-color-option"><legend>{t('اللون:')} <strong>{t(color)}</strong></legend><div className="color-options">{product.colors.map((item) => <button key={item.name} className={color === item.name ? 'active' : ''} onClick={() => setColor(item.name)} aria-label={t('اللون {{color}}', { color: t(item.name) })} aria-pressed={color === item.name}><span style={{ backgroundColor: item.value }} />{t(item.name)}{color === item.name && <Check size={14} />}</button>)}</div></fieldset>}
+          <fieldset className="option-group"><legend>{t('المقاس')}</legend><div className="size-options">{product.sizes.map((item) => <button key={item} className={size === item ? 'active' : ''} onClick={() => setSize(item)} aria-pressed={size === item}><span>{t(item)}</span></button>)}</div>{hasSpecifications && <button type="button" className="size-help" onClick={() => document.getElementById('dimensions')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><Ruler size={15} />{t('دليل المقاسات والتفاصيل')}</button>}</fieldset>
+
+          <div className="purchase-row">
+            <div className="quantity-control large"><button onClick={() => setQty(qty + 1)} aria-label={t('زيادة الكمية')}><Plus size={17} /></button><span>{formatNumber(qty)}</span><button onClick={() => setQty(Math.max(1, qty - 1))} aria-label={t('تقليل الكمية')}><Minus size={17} /></button></div>
+            <button className="primary-button add-detail-cart" onClick={() => store.addToCart(product.id, qty, color, size, false)}><ShoppingBag size={19} />{t('أضف إلى قائمة الطلب')}{currentPrice > 0 && <> — {formatPrice(currentPrice * qty)}</>}</button>
+          </div>
+          <a className="whatsapp-order" href={whatsappLink(orderText, settings.contact.whatsappNumber)} onClick={() => { createOrder.mutate({ language: i18n.resolvedLanguage === 'he' ? 'he' : 'ar', origin: window.location.origin, items: [{ productId: product.id, qty, color, size }] }) }} target="_blank" rel="noreferrer">{t('اطلب عبر واتساب')} <ArrowLeft size={18} /></a>
+
+          <div className="product-services">{product.deliveryIncluded !== false && <div><Truck size={22} strokeWidth={1.4} /><span><strong>{t('توصيل وتركيب')}</strong><small>{t('بتنسيق مسبق حسب موقعك')}</small></span></div>}<div><ShieldCheck size={22} strokeWidth={1.4} /><span><strong>{t('جودة مضمونة')}</strong><small>{t('فحص التفاصيل قبل التسليم')}</small></span></div><div><RotateCcw size={22} strokeWidth={1.4} /><span><strong>{t('وضوح قبل التنفيذ')}</strong><small>{t('اعتماد المقاس والخامة أولاً')}</small></span></div></div>
+
+          <div className="product-accordions" id="dimensions">
+            {hasSpecifications && <details open><summary>{t('المواصفات والمقاسات')} <Plus size={18} /></summary><div><dl>{product.dimensions.trim() && <><dt>{t('الأبعاد')}</dt><dd>{t(product.dimensions)}</dd></>}{product.materials.trim() && <><dt>{t('الخامات')}</dt><dd>{t(product.materials)}</dd></>}<dt>{t('رمز المنتج')}</dt><dd dir="ltr">{product.sku}</dd></dl></div></details>}
+            {hasCare && <details><summary>{t('العناية بالمنتج')} <Plus size={18} /></summary><p>{t(product.care)}</p></details>}
+            {hasDelivery && <details><summary>{t('التجهيز والتوصيل')} <Plus size={18} /></summary><p>{t(product.delivery)}</p></details>}
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section className="related-products container-wide" aria-labelledby="related-title"><div className="section-heading"><h2 id="related-title">{t('قد يعجبك أيضاً')}</h2><div className="heading-ornament"><span /><i /><span /></div></div><div className="products-grid">{related.map((item) => <ProductCard key={item.id} product={item} />)}</div></section>
+
+    {lightbox && <div className="lightbox" role="dialog" aria-modal="true" aria-label={t('عارض صور المنتج')} onClick={() => setLightbox(false)}>
+      <button className="lightbox-close" onClick={() => setLightbox(false)} aria-label={t('إغلاق الصورة')} data-autofocus><X size={25} /></button>
+      <button className="lightbox-arrow next" onClick={(event) => { event.stopPropagation(); setImage((image + 1) % product.gallery.length) }} aria-label={t('الصورة التالية')}><ChevronRight size={28} /></button>
+      <img src={product.gallery[image]} alt={name} onClick={(event) => event.stopPropagation()} />
+      <button className="lightbox-arrow prev" onClick={(event) => { event.stopPropagation(); setImage((image - 1 + product.gallery.length) % product.gallery.length) }} aria-label={t('الصورة السابقة')}><ChevronLeft size={28} /></button>
+      <div className="lightbox-count">{formatNumber(image + 1)} / {formatNumber(product.gallery.length)}</div>
+    </div>}
+  </main>
+}

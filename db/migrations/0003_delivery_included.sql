@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `deliveryIncluded` boolean DEFAULT true NOT NULL;

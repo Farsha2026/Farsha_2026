@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `hideColorOption` boolean DEFAULT false NOT NULL;
