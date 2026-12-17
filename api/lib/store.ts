@@ -43,14 +43,16 @@ const useBlobs = Boolean(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEX
 
 const blobsBackend: Backend = {
   async read(name) {
-    const store = getStore('farsha-data')
+    // Strong consistency: sequential admin mutations must see previous writes,
+    // otherwise eventual-consistency reads silently drop recent upserts.
+    const store = getStore({ name: 'farsha-data', consistency: 'strong' })
     const raw = await store.get(`collections/${name}`, { type: 'text' })
     if (!raw) return null
     const value = JSON.parse(raw, reviveDates)
     return Array.isArray(value) ? value : null
   },
   async write(name, rows) {
-    const store = getStore('farsha-data')
+    const store = getStore({ name: 'farsha-data', consistency: 'strong' })
     await store.setJSON(`collections/${name}`, rows)
   },
 }
