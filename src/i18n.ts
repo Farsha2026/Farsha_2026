@@ -12,10 +12,10 @@ void i18n
       he: { translation: he },
     },
     supportedLngs: ['ar', 'he'],
+    // Hebrew is the default on /; Arabic is explicit under /ar.
+    lng: window.location.pathname === '/ar' || window.location.pathname.startsWith('/ar/') ? 'ar' : 'he',
     fallbackLng: 'ar',
     detection: {
-      // The URL is the single source of truth: /he/... opens Hebrew,
-      // everything else opens Arabic. Language switches update the URL.
       order: ['path'],
       caches: [],
       lookupFromPathIndex: 0,

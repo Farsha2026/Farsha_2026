@@ -47,7 +47,7 @@ export default function Overlays() {
 
   const cartDetails = store.cart.map((item) => ({ ...item, product: getProduct(item.productId) })).filter((item) => item.product)
   const total = cartDetails.reduce((sum, item) => sum + (item.product ? getProductUnitPrice(item.product, item.size) : 0) * item.qty, 0)
-  const langPrefix = i18n.resolvedLanguage === 'he' ? '/he' : ''
+  const langPrefix = i18n.resolvedLanguage === 'ar' ? '/ar' : ''
   const cartMessage = `${t('مرحباً فرشة، أريد تأكيد طلبي:')}\n\n${cartDetails.map((item) => {
     const options = [item.color && !item.product?.hideColorOption ? t(item.color) : '', item.size ? t(item.size) : ''].filter(Boolean).join(' · ')
     return `• ${t(item.product?.name || '')} × ${formatNumber(item.qty)}${options ? ` — ${options}` : ''}\n${window.location.origin}${langPrefix}/product/${item.productId}`

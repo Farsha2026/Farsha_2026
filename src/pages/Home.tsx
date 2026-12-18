@@ -31,6 +31,9 @@ export default function Home() {
     const timer = window.setTimeout(() => setBrandRevealed(true), 1800)
     return () => window.clearTimeout(timer)
   }, [])
+  const [heroVideo, setHeroVideo] = useState(0)
+  const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([])
+  const activeVideoRef = useRef(0)
   const [feature, setFeature] = useState(0)
   const [tab, setTab] = useState('all')
   const [storeSlide, setStoreSlide] = useState(0)
@@ -68,11 +71,42 @@ export default function Home() {
     track.scrollBy({ left: dir * sign * step, behavior: 'smooth' })
   }
 
+  // Hero navigation is manual only: no automatic advance between slides.
+
+  // Two continuous hero films with a soft crossfade instead of a hard loop.
   useEffect(() => {
-    if (reduceMotion) return
-    const delay = slide === 0 ? 9000 : 6500
-    const timer = window.setTimeout(() => setSlide((current) => (current + 1) % heroSlides.length), delay)
-    return () => window.clearTimeout(timer)
+    const cleanups = [0, 1].map((index) => {
+      const video = heroVideoRefs.current[index]
+      if (!video) return () => {}
+      const switchToNext = () => {
+        if (activeVideoRef.current !== index) return
+        const next = index === 0 ? 1 : 0
+        const nextVideo = heroVideoRefs.current[next]
+        if (!nextVideo) return
+        nextVideo.currentTime = 0
+        void nextVideo.play().catch(() => {})
+        activeVideoRef.current = next
+        setHeroVideo(next)
+      }
+      const onTime = () => {
+        if (video.duration && video.duration - video.currentTime <= 0.55) switchToNext()
+      }
+      video.addEventListener('timeupdate', onTime)
+      video.addEventListener('ended', switchToNext)
+      return () => {
+        video.removeEventListener('timeupdate', onTime)
+        video.removeEventListener('ended', switchToNext)
+      }
+    })
+    return () => cleanups.forEach((cleanup) => cleanup())
+  }, [])
+
+  useEffect(() => {
+    heroVideoRefs.current.forEach((video, index) => {
+      if (!video) return
+      if (slide === 0 && index === activeVideoRef.current) void video.play().catch(() => {})
+      else video.pause()
+    })
   }, [slide])
 
   useEffect(() => {
@@ -227,7 +261,20 @@ export default function Home() {
       heroTouch.current = null
     }}>
       {heroSlides.map((item, index) => index === 0 && !reduceMotion
-        ? <video key="hero-morning-video" className={`hero-image ${slide === index ? 'is-active' : ''}`} src="/videos/hero-luxury.mp4" poster="/images/hero-luxury-poster.jpg" autoPlay muted playsInline loop aria-hidden={slide !== index} />
+        ? <span key="hero-video-pair" style={{ display: 'contents' }}>
+          {[0, 1].map((videoIndex) => <video
+            key={videoIndex}
+            ref={(element) => { heroVideoRefs.current[videoIndex] = element }}
+            className={`hero-image hero-video-layer ${slide === 0 && heroVideo === videoIndex ? 'is-active' : ''}`}
+            src={videoIndex === 0 ? '/videos/hero-luxury.mp4' : '/videos/hero-luxury-continuation.mp4'}
+            poster="/images/hero-luxury-poster.jpg"
+            autoPlay={videoIndex === 0}
+            preload="auto"
+            muted
+            playsInline
+            aria-hidden={slide !== 0 || heroVideo !== videoIndex}
+          />)}
+        </span>
         : <img key={item.image} className={`hero-image ${slide === index ? 'is-active' : ''}`} src={index === 0 ? '/images/hero-luxury-poster.jpg' : item.image} alt={index === 0 ? t('غرفة معيشة فاخرة بأثاث عاجي') : ''} aria-hidden={slide !== index} />)}
       <div className="hero-shade" />
       {slide === 0 ? <div className={`hero-content hero-brand-content ${brandRevealed ? 'is-revealed' : ''}`} key="brand">

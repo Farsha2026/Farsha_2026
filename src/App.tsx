@@ -114,7 +114,27 @@ export default function App() {
     document.documentElement.dir = 'rtl'
     document.title = t('فرشة للأثاث | Farsha Furniture')
     document.querySelector('meta[name="description"]')?.setAttribute('content', t('فرشة للأثاث — غرف نوم، كنب، خزائن وتفصيل حسب المساحة والذوق.'))
-  }, [i18n.resolvedLanguage, t])
+
+    const origin = window.location.origin
+    const hebrewUrl = `${origin}${pathname}`
+    const arabicUrl = `${origin}${pathname === '/' ? '/ar' : `/ar${pathname}`}`
+    const setLink = (rel: string, href: string, hreflang?: string) => {
+      const selector = `link[data-seo="${rel}${hreflang ? `-${hreflang}` : ''}"]`
+      let link = document.querySelector<HTMLLinkElement>(selector)
+      if (!link) {
+        link = document.createElement('link')
+        link.dataset.seo = `${rel}${hreflang ? `-${hreflang}` : ''}`
+        document.head.appendChild(link)
+      }
+      link.rel = rel
+      link.href = href
+      if (hreflang) link.hreflang = hreflang
+    }
+    setLink('canonical', language === 'he' ? hebrewUrl : arabicUrl)
+    setLink('alternate', hebrewUrl, 'he')
+    setLink('alternate', arabicUrl, 'ar')
+    setLink('alternate', hebrewUrl, 'x-default')
+  }, [i18n.resolvedLanguage, t, pathname])
 
   return <CatalogProvider><StoreProvider>
     {!systemPage && <Intro />}

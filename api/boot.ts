@@ -85,6 +85,10 @@ app.all("/api/*", (c) => c.json({ error: "Not Found" }, 404));
 // netlify/functions/api.ts).
 app.get("/product/:id", async (c) => {
   const { productOg } = await import("./lib/og");
+  return productOg(c, "he");
+});
+app.get("/ar/product/:id", async (c) => {
+  const { productOg } = await import("./lib/og");
   return productOg(c, "ar");
 });
 app.get("/he/product/:id", async (c) => {

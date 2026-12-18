@@ -61,7 +61,7 @@ export async function productOg(c: Context, lang: "ar" | "he") {
   } else {
     image = `https://res.cloudinary.com/wu0ehwae/image/fetch/f_jpg/${encodeURIComponent(image)}`;
   }
-  const canonical = `${origin}${lang === "he" ? "/he" : ""}/product/${row.id}`;
+  const canonical = `${origin}${lang === "ar" ? "/ar" : ""}/product/${row.id}`;
 
   const tags = [
     `<meta property="og:type" content="product" />`,
