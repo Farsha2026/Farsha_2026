@@ -19,6 +19,7 @@ export default function ContentPage() {
   if (!form) return <AdminLoading />
 
   const updateContact = (key: keyof SettingsInput['contact'], value: string) => setForm((current) => current ? { ...current, contact: { ...current.contact, [key]: value } } : current)
+  const updateFooter = (key: keyof SettingsInput['footer'], value: string) => setForm((current) => current ? { ...current, footer: { ...current.footer, [key]: value } } : current)
   const updateHero = (index: number, key: keyof SettingsInput['hero'][number], value: string) => setForm((current) => current ? { ...current, hero: current.hero.map((hero, heroIndex) => heroIndex === index ? { ...hero, [key]: value } : hero) } : current)
   const addHero = () => setForm((current) => current ? { ...current, hero: [...current.hero, { image: '', titleAr: '', titleLine2Ar: '', titleHe: '', titleLine2He: '', textAr: '', textHe: '', ctaAr: '', ctaHe: '', link: '/category/all' }] } : current)
   const removeHero = (index: number) => {
@@ -90,6 +91,16 @@ export default function ContentPage() {
       <label className="admin-field"><span>رقم الهاتف الدولي</span><input required dir="ltr" value={form.contact.phoneInternational} onChange={(event) => updateContact('phoneInternational', event.target.value)} /></label>
       <label className="admin-field"><span>رقم الهاتف للعرض</span><input required dir="ltr" value={form.contact.phoneDisplay} onChange={(event) => updateContact('phoneDisplay', event.target.value)} /></label>
       <label className="admin-field"><span>رابط إنستغرام</span><input required type="url" dir="ltr" value={form.contact.instagram} onChange={(event) => updateContact('instagram', event.target.value)} /></label>
+    </div></section>
+    <section className="admin-panel admin-form-section"><div className="admin-section-heading"><h2>أسفل الموقع — الموقع والشحن</h2><p>الجملتان الظاهرتان في ذيل الموقع. اترك العنوان فارغًا لإخفاء السطر.</p></div><div className="admin-form-grid">
+      <label className="admin-field"><span>عنوان الموقع بالعربية</span><input value={form.footer.locationTitleAr} onChange={(event) => updateFooter('locationTitleAr', event.target.value)} /></label>
+      <label className="admin-field"><span>כותרת המיקום בעברית</span><input dir="rtl" value={form.footer.locationTitleHe} onChange={(event) => updateFooter('locationTitleHe', event.target.value)} /></label>
+      <label className="admin-field"><span>وصف الموقع بالعربية</span><input value={form.footer.locationTextAr} onChange={(event) => updateFooter('locationTextAr', event.target.value)} /></label>
+      <label className="admin-field"><span>תיאור המיקום בעברית</span><input dir="rtl" value={form.footer.locationTextHe} onChange={(event) => updateFooter('locationTextHe', event.target.value)} /></label>
+      <label className="admin-field"><span>عنوان الشحن بالعربية</span><input value={form.footer.shippingTitleAr} onChange={(event) => updateFooter('shippingTitleAr', event.target.value)} /></label>
+      <label className="admin-field"><span>כותרת המשלוח בעברית</span><input dir="rtl" value={form.footer.shippingTitleHe} onChange={(event) => updateFooter('shippingTitleHe', event.target.value)} /></label>
+      <label className="admin-field"><span>وصف الشحن بالعربية</span><input value={form.footer.shippingTextAr} onChange={(event) => updateFooter('shippingTextAr', event.target.value)} /></label>
+      <label className="admin-field"><span>תיאור המשלוח בעברית</span><input dir="rtl" value={form.footer.shippingTextHe} onChange={(event) => updateFooter('shippingTextHe', event.target.value)} /></label>
     </div></section>
     <section className="admin-panel admin-form-section admin-faq-editor"><div className="admin-section-heading"><div><h2>الأسئلة والأجوبة</h2><p>أضف الأسئلة وعدّلها ورتّب ظهورها في الصفحة الرئيسية بالعربية والعبرية.</p></div><button type="button" className="admin-button secondary" onClick={addFaq} disabled={form.faqs.length >= 20}><Plus size={17} />إضافة سؤال</button></div>
       <div className="admin-faq-list">{form.faqs.map((faq, index) => <article className="admin-faq-item" key={faq.id}>

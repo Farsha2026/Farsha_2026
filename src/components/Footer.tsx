@@ -6,9 +6,15 @@ import { whatsappLink } from '../data'
 import { useCatalog } from '../catalog'
 
 export default function Footer() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { categories, settings } = useCatalog()
   const contact = settings.contact
+  const footer = settings.footer
+  const isHebrew = i18n.resolvedLanguage === 'he'
+  const locationTitle = isHebrew ? footer.locationTitleHe : footer.locationTitleAr
+  const locationText = isHebrew ? footer.locationTextHe : footer.locationTextAr
+  const shippingTitle = isHebrew ? footer.shippingTitleHe : footer.shippingTitleAr
+  const shippingText = isHebrew ? footer.shippingTextHe : footer.shippingTextAr
   return <footer className="store-footer">
     <div className="footer-main container-wide">
       <div className="footer-brand">
@@ -30,29 +36,29 @@ export default function Footer() {
       </div>
       <div className="footer-contact">
         <h3>{t('تواصل معنا')}</h3>
-        <p>{t('تحتاج مساعدة في المقاس أو الخامة؟ اطلب مباشرة عبر واتساب، دون دفع داخل الموقع.')}</p>
+        <p>{t('تحتاج مساعدة في المقاس أو الخامة؟ اطلب مباشرة عبر واتساب.')}</p>
         <div className="footer-socials">
           <a href={whatsappLink(t('مرحباً فرشة، أريد الاستفسار عن الأثاث والتفصيل.'), contact.whatsappNumber)} target="_blank" rel="noreferrer" aria-label={t('التواصل عبر واتساب')}><WhatsAppIcon size={23} /><span>{t('واتساب')}</span></a>
           <a href={contact.instagram} target="_blank" rel="noreferrer" aria-label={t('إنستغرام')}><InstagramIcon size={23} /><span>{t('إنستغرام')}</span></a>
         </div>
       </div>
     </div>
-    <div className="footer-location container-wide">
-      <div className="footer-location-item">
+    {(locationTitle || shippingTitle) && <div className="footer-location container-wide">
+      {locationTitle ? <div className="footer-location-item">
         <MapPin size={20} />
         <div>
-          <strong>{t('معرضنا في مجدل شمس — الشمال')}</strong>
-          <span>{t('تفضل بزيارتنا وشاهد القطع عن قرب.')}</span>
+          <strong>{locationTitle}</strong>
+          {locationText ? <span>{locationText}</span> : null}
         </div>
-      </div>
-      <div className="footer-location-item">
+      </div> : null}
+      {shippingTitle ? <div className="footer-location-item">
         <Truck size={22} />
         <div>
-          <strong>{t('شحن وتركيب لكافة أنحاء البلاد')}</strong>
-          <span>{t('نوصل طلبك حتى باب البيت، مع تركيب احترافي.')}</span>
+          <strong>{shippingTitle}</strong>
+          {shippingText ? <span>{shippingText}</span> : null}
         </div>
-      </div>
-    </div>
+      </div> : null}
+    </div>}
     <div className="footer-bottom container-wide">
       <p>{t('جميع الحقوق محفوظة | {{year}}', { year: 2026 })} <Link to="/">{t('فرشة للأثاث')}</Link></p>
     </div>

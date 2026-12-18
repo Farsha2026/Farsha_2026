@@ -202,6 +202,29 @@ export type StoreSettings = {
   about: AboutSettings
   customColors: CustomColor[]
   saleSection: SaleSectionSettings
+  footer: FooterSettings
+}
+
+export type FooterSettings = {
+  locationTitleAr: string
+  locationTitleHe: string
+  locationTextAr: string
+  locationTextHe: string
+  shippingTitleAr: string
+  shippingTitleHe: string
+  shippingTextAr: string
+  shippingTextHe: string
+}
+
+export const DEFAULT_FOOTER: FooterSettings = {
+  locationTitleAr: 'معرضنا في مجدل شمس — الشمال',
+  locationTitleHe: 'אולם התצוגה שלנו במג\'דל שמס — הצפון',
+  locationTextAr: 'تفضل بزيارتنا وشاهد القطع عن قرب.',
+  locationTextHe: 'בואו לבקר ולראות את הפריטים מקרוב.',
+  shippingTitleAr: 'شحن وتركيب لكافة أنحاء البلاد',
+  shippingTitleHe: 'משלוח והרכבה לכל רחבי הארץ',
+  shippingTextAr: 'نوصل طلبك حتى باب البيت، مع تركيب احترافي.',
+  shippingTextHe: 'מגיעים עד פתח הבית, כולל הרכבה מקצועית.',
 }
 
 export type SaleSectionSettings = {
@@ -258,6 +281,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   about: DEFAULT_ABOUT,
   customColors: [],
   saleSection: { visible: false, productIds: [] },
+  footer: DEFAULT_FOOTER,
   hero: [
     { ...blankHeroSlide },
     { image: '/images/hero-delivery.webp', titleAr: 'التوصيل والتركيب', titleLine2Ar: 'علينا', titleHe: 'משלוח והרכבה', titleLine2He: 'עלינו', textAr: 'من مشغلنا إلى بيتك، بعناية تليق بكل قطعة.', textHe: 'מהסדנה שלנו לבית שלכם, בטיפול שמתאים לכל פריט.', ctaAr: 'اكتشف المجموعة', ctaHe: 'גלו את הקולקציה', link: '/category/all' },
@@ -307,5 +331,6 @@ export function normalizeSettings(value?: Partial<StoreSettings> | null): StoreS
       visible: Boolean(value?.saleSection?.visible),
       productIds: Array.isArray(value?.saleSection?.productIds) ? [...new Set(value.saleSection.productIds.filter((id) => typeof id === 'string' && id.trim()).map((id) => id.trim()))].slice(0, 60) : [],
     },
+    footer: { ...DEFAULT_FOOTER, ...(value?.footer || {}) },
   }
 }

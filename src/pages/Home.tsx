@@ -9,8 +9,9 @@ import { useCatalog } from '../catalog'
 const heroIcons = [Truck, Truck, Sofa, Ruler]
 
 const features = [
-  { title: 'خامات راقية وألوان تناسب ذوقك', text: 'تشكيلة من الأقمشة الفاخرة والألوان الهادئة، لتختار تفاصيل أثاثك بما يعكس ذوقك وأسلوب حياتك.', image: '/images/fabric-boucle.webp' },
-  { title: 'غرفة نومك، كما تخيّلتها', text: 'نراجع المساحة والمقاسات معك، ثم ننفّذ مجموعة متناسقة تجمع بين الراحة والجمال.', image: '/images/hero-bedroom.webp' },
+  { title: 'معرضنا في مجدل شمس — الشمال', text: 'تفضل بزيارتنا وشاهد القطع عن قرب، وخامات وألوان تلمسها بيدك قبل أن تختار.', image: '/images/hero-interior.webp', cta: 'من نحن', link: '/about' },
+  { title: 'شحن وتركيب لكافة أنحاء البلاد', text: 'نوصل طلبك حتى باب البيت، مع تركيب احترافي.', image: '/images/hero-living.webp', cta: 'عرض كل المنتجات', link: '/category/all' },
+  { title: 'تفصيل حسب ذوقك ومساحتك', text: 'اختر الخامة واللون والمقاس، وننفّذ القطعة كما تخيّلتها تمامًا.', image: '/images/fabric-boucle.webp', cta: 'ابدأ تصميم غرفتك', link: '/design' },
 ]
 
 const storePhotos = [
@@ -28,6 +29,8 @@ export default function Home() {
   const [storeSlide, setStoreSlide] = useState(0)
   const [galleryPlaying, setGalleryPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const galleryTouch = useRef<number | null>(null)
+  const heroTouch = useRef<number | null>(null)
+  const featureTouch = useRef<number | null>(null)
   const { t, i18n } = useTranslation()
   const isHebrew = i18n.resolvedLanguage === 'he'
   const { categories, products, settings } = useCatalog()
@@ -209,7 +212,12 @@ export default function Home() {
   const hasHeroOverlay = Boolean(current.title[0] || current.title[1] || current.text || current.cta)
 
   return <main>
-    <section className={`hero-slider ${slide === 0 ? 'hero-brand-slide' : ''}`} aria-label={t('عروض فرشة الرئيسية')}>
+    <section className={`hero-slider ${slide === 0 ? 'hero-brand-slide' : ''}`} aria-label={t('عروض فرشة الرئيسية')} onTouchStart={(event) => { heroTouch.current = event.touches[0].clientX }} onTouchEnd={(event) => {
+      if (heroTouch.current === null) return
+      const distance = event.changedTouches[0].clientX - heroTouch.current
+      if (Math.abs(distance) > 45) setSlide((current) => distance < 0 ? (current + 1) % heroSlides.length : (current - 1 + heroSlides.length) % heroSlides.length)
+      heroTouch.current = null
+    }}>
       {heroSlides.map((item, index) => <img key={item.image} className={`hero-image ${slide === index ? 'is-active' : ''}`} src={item.image} alt={index === 0 ? t('غرفة معيشة فاخرة بأثاث عاجي') : ''} aria-hidden={slide !== index} />)}
       <div className="hero-shade" />
       {slide === 0 ? <div className="hero-content hero-brand-content" key="brand">
@@ -289,12 +297,17 @@ export default function Home() {
       </div>
     </section>}
 
-    <section className="feature-slider" data-reveal style={{ backgroundImage: `url(${features[feature].image})` }} aria-label={t('تفاصيل الخامات والتفصيل')}>
+    <section className="feature-slider" data-reveal style={{ backgroundImage: `url(${features[feature].image})` }} aria-label={t('عن فرشة وخدماتنا')} onTouchStart={(event) => { featureTouch.current = event.touches[0].clientX }} onTouchEnd={(event) => {
+      if (featureTouch.current === null) return
+      const distance = event.changedTouches[0].clientX - featureTouch.current
+      if (Math.abs(distance) > 45) setFeature((current) => distance < 0 ? (current + 1) % features.length : (current - 1 + features.length) % features.length)
+      featureTouch.current = null
+    }}>
       <div className="feature-overlay" />
       <div className="feature-content" key={feature}>
         <h2>{t(features[feature].title)}</h2>
         <p>{t(features[feature].text)}</p>
-        <Link to={feature === 0 ? '/product/noa-sofa' : '/category/master'}>{t('اكتشف التفاصيل')} <ArrowLeft size={18} /></Link>
+        <Link to={features[feature].link}>{t(features[feature].cta)} <ArrowLeft size={18} /></Link>
       </div>
       <div className="feature-dots">{features.map((_, index) => <button key={index} className={feature === index ? 'active' : ''} onClick={() => setFeature(index)} aria-label={t('عرض التفصيل {{number}}', { number: index + 1 })} />)}</div>
       <button className="feature-arrow next" onClick={() => setFeature((feature + 1) % features.length)} aria-label={t('التالي')}><ChevronRight size={24} /></button>
