@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>فرشة — 5 مفاهيم لهيدر الموقع</title>
+<style>
+  :root { --charcoal: #2e2921; --ivory: #f6f1e7; --beige: #c9bfa8; --taupe: #a89780; --bone: #efe9dd; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--ivory); color: var(--charcoal); line-height: 1.8; padding-bottom: 60px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header { text-align: center; padding: 52px 20px 30px; }
+  header img { width: 130px; }
+  header h1 { font-size: clamp(24px, 5vw, 34px); font-weight: 500; margin-top: 18px; }
+  header p { color: #7a7060; font-size: 15px; margin-top: 8px; }
+  .card { background: #fff; border: 1px solid #e7dfd0; border-radius: 20px; margin-top: 26px; overflow: hidden; }
+  .card-head { display: flex; align-items: center; gap: 16px; padding: 22px 24px 10px; }
+  .num { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--taupe); color: var(--taupe); display: grid; place-items: center; font-size: 19px; font-weight: 600; }
+  .card-head h2 { font-size: 20px; font-weight: 600; }
+  .card-head small { display: block; color: #8a7d6d; font-size: 13px; font-weight: 400; }
+  .desc { padding: 0 24px 14px; font-size: 14.5px; color: #575043; }
+  .desc b { color: var(--charcoal); }
+  .prompt-box { margin: 0 24px 22px; background: var(--charcoal); border-radius: 14px; overflow: hidden; }
+  .prompt-box .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid rgba(246,241,231,.15); }
+  .prompt-box .bar span { color: var(--beige); font-size: 12px; letter-spacing: .04em; }
+  .copy-btn { background: transparent; border: 1px solid var(--beige); color: var(--ivory); border-radius: 20px; padding: 5px 16px; font-size: 12.5px; cursor: pointer; font-family: inherit; transition: background .2s, color .2s; }
+  .copy-btn:hover { background: var(--ivory); color: var(--charcoal); }
+  .copy-btn.copied { background: var(--beige); color: var(--charcoal); border-color: var(--beige); }
+  pre { direction: ltr; text-align: left; white-space: pre-wrap; word-break: break-word; padding: 16px; color: #ece5d6; font-family: 'Courier New', monospace; font-size: 12.5px; line-height: 1.75; max-height: 300px; overflow-y: auto; }
+  .tip { margin-top: 30px; background: var(--bone); border-radius: 16px; padding: 20px 24px; font-size: 14px; color: #575043; }
+  .tip h3 { font-size: 16px; margin-bottom: 8px; color: var(--charcoal); }
+  .tip ul { padding-inline-start: 20px; }
+  .tip li { margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/images/farsha-logo.png" alt="فرشة" />
+  <h1>5 مفاهيم سينمائية لهيدر الموقع</h1>
+  <p>كل برومبت مصمم لهوية فرشة: العاجي، البيج، الفحمي — مع اللوجو وحركة كاميرا فاخرة.<br/>انسخ البرومبت واستخدمه في أداة فيديو الذكاء الاصطناعي (يفضّل مع رفع صورة اللوجو كمرجع).</p>
+</header>
+<div class="wrap" id="cards"></div>
+<div class="wrap">
+  <div class="tip">
+    <h3>نصائح للاستخدام</h3>
+    <ul>
+      <li>استخدم وضع <b>Image to Video</b> وارفع <b>صورة اللوجو</b> (أو اللوجو + صورة من المتجر) كمرجع ليحافظ الفيديو على شكله الدقيق.</li>
+      <li>المدة المثالية للهيدر: 6–10 ثوانٍ، وبنسبة عرض <b>16:9</b> للشاشات الكبيرة أو قصّها لاحقًا.</li>
+      <li>إن ظهر نص مشوّه في الفيديو، أعد التوليد — البرومبتات تمنع توليد النصوص لكن بعض النماذج تخطئ أحيانًا.</li>
+      <li>اختر المفهوم الذي يعجبك وأرسله لي — أركّبه في هيدر الموقع مباشرة.</li>
+    </ul>
+  </div>
+</div>
+<script>
+const prompts = [
+  {
+    title: 'ستارة الصباح',
+    sub: 'فخامة هادئة — ضوء يكشف البيت',
+    desc: '<b>الفكرة:</b> صالون عاجي في ضوء الصباح، ستائر تتحرك بنسيم خفيف، وشعاع شمس يعبر الغرفة ببطء ويكشف اللوجو في النهاية. يناسب هوية «فخامة هادئة» تمامًا.',
+    prompt: `Create a 9-second cinematic 16:9 luxury furniture brand film. Scene: an elegant ivory living room with a cream boucle sofa, light oak floor, and tall sheer curtains moving gently in a soft morning breeze. Begin in soft dim light; warm golden sunlight slowly sweeps across the room from left to right, revealing fabric textures and wood grain with realistic moving shadows. Camera: very slow, smooth dolly forward at eye level, no shaking. Floating dust particles catch the sunlight subtly. In the final 2 seconds, the camera settles centered and the uploaded brand logo fades in softly at the center of the frame with a gentle glow. Color palette: ivory, warm beige, soft taupe. Lighting: natural golden-hour window light, soft and diffused. Preserve the uploaded logo exactly as provided — do not redraw or distort it. No text, no people, no fast cuts. Ultra-realistic, calm, premium furniture catalog aesthetic.`
+  },
+  {
+    title: 'اللمسة الذهبية',
+    sub: 'فخامة داكنة — لوجو يولد من الضوء',
+    desc: '<b>الفكرة:</b> خلفية فحمية داكنة، جزيئات ذهبية تطفو وتتجمع حول كرسي بذراعين فاخر، ثم يتشكل اللوجو من الضوء. إحساس المجوهرات والعلامات العالمية.',
+    prompt: `Create an 8-second cinematic 16:9 luxury brand reveal. Scene: a dark charcoal studio with a single elegant beige armchair on a reflective dark floor, lit by one warm spotlight from above. Fine golden dust particles float slowly through the air, catching the light. Camera: slow 180-degree orbit around the armchair, very smooth, shallow depth of field. As the orbit completes, the golden particles drift toward the center and gather to reveal the uploaded brand logo glowing softly above the armchair. Color palette: deep charcoal, warm gold, champagne beige. Lighting: dramatic single-source spotlight with subtle rim light on the chair. Preserve the uploaded logo exactly — no redrawing, no distortion. No text, no people, no extra objects. High-end jewelry-commercial mood, ultra-realistic reflections.`
+  },
+  {
+    title: 'جولة المعرض',
+    sub: 'احترافية — كاميرا تعبر صالات العرض',
+    desc: '<b>الفكرة:</b> الكاميرا تنزلق ببطء عبر معرض أثاث فاخر — غرفة نوم، ثم صالون، ثم ركن طعام — وتتوقف أمام جدار عليه اللوجو. يُشعر الزائر أنه دخل المعرض فعلًا.',
+    prompt: `Create a 10-second cinematic 16:9 luxury furniture showroom walkthrough. The camera glides forward slowly and continuously at eye level through an elegant furniture showroom: first passing a styled ivory bedroom with an upholstered bed, then a warm living room with a cream sofa and marble coffee table, then a dining corner with beige fabric chairs around a light oak table. Warm spotlights from the ceiling create soft pools of light; everything is styled minimally with plants and ceramic vases. Camera movement: one smooth continuous forward glide, no cuts, no shaking. In the final 2 seconds the camera gently rises and settles on a clean beige feature wall where the uploaded brand logo appears with soft backlighting. Color palette: ivory, beige, warm wood, soft charcoal accents. Preserve the uploaded logo exactly. No text, no people, no price tags. Ultra-realistic architectural cinematography.`
+  },
+  {
+    title: 'الخامة تنبض',
+    sub: 'ابتكار — القطعة تُبنى أمامك',
+    desc: '<b>الفكرة:</b> لقطة ماكرو لقماش البوكليه، ثم تنساب الستائر وتتجمع قطع الأثاث بأناقة في مكانها كأن البيت يُرتّب نفسه، ويختتم باللوجو. إحساس عصري مبتكر.',
+    prompt: `Create a 9-second cinematic 16:9 premium furniture film with an elegant magical-realism touch. Open with an extreme macro shot of ivory boucle fabric texture, fibers in sharp detail. The camera pulls back smoothly as sheer curtains flow in slow motion through the frame. Then, in a bright minimalist room, furniture pieces assemble themselves gracefully and slowly into place: a cream sofa lowers gently onto a beige rug, cushions settle softly, a wooden coffee table slides in, a ceramic vase lands last. Motion must feel weightless and elegant, never cartoonish. Camera: smooth slow pull-back then a gentle settle. Lighting: soft diffused daylight, airy and bright. Final 2 seconds: the uploaded brand logo fades in with a subtle fabric-like shimmer. Color palette: ivory, oatmeal, light oak. Preserve the uploaded logo exactly. No text, no people, no distortion of physics beyond the gentle assembly. Ultra-realistic textures.`
+  },
+  {
+    title: 'الظل والنور',
+    sub: 'تحريرية عصرية — ظلال معمارية',
+    desc: '<b>الفكرة:</b> جدار بيج نظيف تمرّ عليه ظلال نوافذ وأغصان ببطء، مع كرسي وطاولة بإضاءة استوديو — أسلوب المجلات الراقية (Editorial) الذي يليق بالتصميم الحالي للموقع.',
+    prompt: `Create an 8-second cinematic 16:9 editorial-style luxury furniture film. Scene: a minimalist warm-beige plaster wall with a single elegant armchair and a small travertine side table with a ceramic vase. Long soft shadows of a window frame and olive branches move slowly across the wall and floor as if clouds are passing outside. Camera: locked or extremely slow lateral slide, perfectly stable. The light shifts gently from warm to slightly golden and back, emphasizing fabric texture and stone surface. Composition: lots of negative space, magazine-editorial framing. In the final 2 seconds, the uploaded brand logo appears on the wall with a soft shadow passing over it, elegant and understated. Color palette: beige, cream, warm taupe, soft shadow grey. Preserve the uploaded logo exactly. No text, no people, no props beyond those described. Ultra-realistic, quiet, sophisticated.`
+  }
+];
+const cards = document.getElementById('cards');
+prompts.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-head"><span class="num">${i + 1}</span><div><h2>${p.title}</h2><small>${p.sub}</small></div></div>
+    <div class="desc">${p.desc}</div>
+    <div class="prompt-box">
+      <div class="bar"><span>ENGLISH PROMPT — جاهز للنسخ</span><button class="copy-btn">نسخ البرومبت</button></div>
+      <pre>${p.prompt}</pre>
+    </div>`;
+  const btn = card.querySelector('.copy-btn');
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(p.prompt); }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = p.prompt; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+    }
+    btn.textContent = 'تم النسخ ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'نسخ البرومبت'; btn.classList.remove('copied'); }, 2500);
+  });
+  cards.appendChild(card);
+});
+</script>
+</body>
+</html>
