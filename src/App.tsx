@@ -45,9 +45,13 @@ function Intro() {
   }, [])
   if (phase === 'done') return null
   return <div className={`intro-screen ${phase === 'leaving' ? 'leaving' : ''}`} role="dialog" aria-modal="true" aria-label={t('مقدمة فرشة')}>
+    <div className="intro-curtain intro-curtain-right" />
+    <div className="intro-curtain intro-curtain-left" />
     <button onClick={() => { document.body.style.overflow = ''; setPhase('done') }} className="intro-skip">{t('تخطي')} <X size={15} /></button>
-    <img src="/images/farsha-logo.png" alt={t('فرشة — Farsha Furniture')} />
-    <span>FARSHA — FURNITURE</span>
+    <div className="intro-center">
+      <img src="/images/farsha-logo.png" alt={t('فرشة — Farsha Furniture')} />
+      <span>FARSHA — FURNITURE</span>
+    </div>
   </div>
 }
 

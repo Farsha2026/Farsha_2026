@@ -14,6 +14,12 @@ const features = [
   { title: 'تفصيل حسب ذوقك ومساحتك', text: 'اختر الخامة واللون والمقاس، وننفّذ القطعة كما تخيّلتها تمامًا.', image: '/images/fabric-boucle.webp', cta: 'ابدأ تصميم غرفتك', link: '/design' },
 ]
 
+const heroVideoSources = [
+  { src: '/videos/hero-luxury.mp4', poster: '/images/hero-luxury-poster.jpg' },
+  { src: '/videos/hero-bedroom.mp4', poster: '/images/hero-bedroom-poster.jpg' },
+  { src: '/videos/hero-dining.mp4', poster: '/images/hero-dining-poster.jpg' },
+]
+
 const storePhotos = [
   { image: '/images/hero-living.webp', alt: 'صالة واسعة بأثاث عاجي وتفاصيل خشبية', caption: 'تنسيقات صالة تجمع الراحة والخطوط الهادئة.' },
   { image: '/images/hero-interior.webp', alt: 'ركن معيشة بألوان طبيعية وإضاءة دافئة', caption: 'ألوان وخامات تساعدك على تخيّل بيتك.' },
@@ -28,7 +34,7 @@ export default function Home() {
   const [brandRevealed, setBrandRevealed] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     if (brandRevealed) return
-    const timer = window.setTimeout(() => setBrandRevealed(true), 1800)
+    const timer = window.setTimeout(() => setBrandRevealed(true), 2500)
     return () => window.clearTimeout(timer)
   }, [])
   const [heroVideo, setHeroVideo] = useState(0)
@@ -73,14 +79,14 @@ export default function Home() {
 
   // Hero navigation is manual only: no automatic advance between slides.
 
-  // Two continuous hero films with a soft crossfade instead of a hard loop.
+  // Three connected hero films with a soft crossfade instead of a hard loop.
   useEffect(() => {
-    const cleanups = [0, 1].map((index) => {
+    const cleanups = heroVideoSources.map((_, index) => {
       const video = heroVideoRefs.current[index]
       if (!video) return () => {}
       const switchToNext = () => {
         if (activeVideoRef.current !== index) return
-        const next = index === 0 ? 1 : 0
+        const next = (index + 1) % heroVideoSources.length
         const nextVideo = heroVideoRefs.current[next]
         if (!nextVideo) return
         nextVideo.currentTime = 0
@@ -89,7 +95,7 @@ export default function Home() {
         setHeroVideo(next)
       }
       const onTime = () => {
-        if (video.duration && video.duration - video.currentTime <= 0.55) switchToNext()
+        if (video.duration && video.duration - video.currentTime <= 0.75) switchToNext()
       }
       video.addEventListener('timeupdate', onTime)
       video.addEventListener('ended', switchToNext)
@@ -262,12 +268,12 @@ export default function Home() {
     }}>
       {heroSlides.map((item, index) => index === 0 && !reduceMotion
         ? <span key="hero-video-pair" style={{ display: 'contents' }}>
-          {[0, 1].map((videoIndex) => <video
-            key={videoIndex}
+          {heroVideoSources.map((source, videoIndex) => <video
+            key={source.src}
             ref={(element) => { heroVideoRefs.current[videoIndex] = element }}
             className={`hero-image hero-video-layer ${slide === 0 && heroVideo === videoIndex ? 'is-active' : ''}`}
-            src={videoIndex === 0 ? '/videos/hero-luxury.mp4' : '/videos/hero-luxury-continuation.mp4'}
-            poster="/images/hero-luxury-poster.jpg"
+            src={source.src}
+            poster={source.poster}
             autoPlay={videoIndex === 0}
             preload="auto"
             muted
