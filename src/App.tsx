@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ShoppingBag, X } from 'lucide-react'
 import { Route, Routes, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -35,19 +35,57 @@ function AnalyticsTracker() {
 function Intro() {
   const [phase, setPhase] = useState<'show' | 'leaving' | 'done'>('show')
   const [reduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [heroAligned, setHeroAligned] = useState(false)
+  const centerRef = useRef<HTMLDivElement>(null)
   const { t } = useTranslation()
+
+  useLayoutEffect(() => {
+    const center = centerRef.current
+    const target = document.querySelector<HTMLElement>('.hero-brand-logo')
+    if (!center || !target) return
+    const align = () => {
+      const rect = target.getBoundingClientRect()
+      if (rect.width < 10) return
+      center.style.left = `${rect.left}px`
+      center.style.top = `${rect.top}px`
+      center.style.width = `${rect.width}px`
+      center.style.height = `${rect.height}px`
+      setHeroAligned(true)
+    }
+    align()
+    const observer = new ResizeObserver(align)
+    observer.observe(target)
+    if (target.parentElement) observer.observe(target.parentElement)
+    target.addEventListener('load', align)
+    window.addEventListener('resize', align)
+    return () => {
+      observer.disconnect()
+      target.removeEventListener('load', align)
+      window.removeEventListener('resize', align)
+    }
+  }, [])
+
+  const completeIntro = () => {
+    document.body.style.overflow = ''
+    window.dispatchEvent(new Event('farsha:intro-complete'))
+    setPhase('done')
+  }
+
   useEffect(() => {
     document.body.style.overflow = 'hidden'
-    const fadeTimer = setTimeout(() => setPhase('leaving'), reduceMotion ? 60 : 2000)
-    const doneTimer = setTimeout(() => { document.body.style.overflow = ''; setPhase('done') }, reduceMotion ? 150 : 3200)
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { document.body.style.overflow = ''; setPhase('done') } }
+    const fadeTimer = setTimeout(() => {
+      window.dispatchEvent(new Event('farsha:intro-leaving'))
+      setPhase('leaving')
+    }, reduceMotion ? 60 : 2000)
+    const doneTimer = setTimeout(completeIntro, reduceMotion ? 150 : 3200)
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') completeIntro() }
     document.addEventListener('keydown', onKey)
     return () => { clearTimeout(fadeTimer); clearTimeout(doneTimer); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey) }
   }, [reduceMotion])
   if (phase === 'done') return null
   return <div className={`intro-screen ${phase === 'leaving' ? 'leaving' : ''}`} role="dialog" aria-modal="true" aria-label={t('مقدمة فرشة')}>
-    <button onClick={() => { document.body.style.overflow = ''; setPhase('done') }} className="intro-skip">{t('تخطي')} <X size={15} /></button>
-    <div className="intro-center">
+    <button onClick={completeIntro} className="intro-skip">{t('تخطي')} <X size={15} /></button>
+    <div ref={centerRef} className={`intro-center ${heroAligned ? 'hero-aligned' : ''}`}>
       <img src="/images/farsha-logo.png" alt={t('فرشة — Farsha Furniture')} />
       <span>FARSHA — FURNITURE</span>
     </div>

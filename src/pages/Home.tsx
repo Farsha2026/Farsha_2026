@@ -34,8 +34,15 @@ export default function Home() {
   const [brandRevealed, setBrandRevealed] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     if (brandRevealed) return
-    const timer = window.setTimeout(() => setBrandRevealed(true), 1800)
-    return () => window.clearTimeout(timer)
+    const reveal = () => setBrandRevealed(true)
+    const fallbackTimer = window.setTimeout(reveal, 4000)
+    window.addEventListener('farsha:intro-leaving', reveal)
+    window.addEventListener('farsha:intro-complete', reveal)
+    return () => {
+      window.clearTimeout(fallbackTimer)
+      window.removeEventListener('farsha:intro-leaving', reveal)
+      window.removeEventListener('farsha:intro-complete', reveal)
+    }
   }, [])
   const [heroVideo, setHeroVideo] = useState(0)
   const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([])
