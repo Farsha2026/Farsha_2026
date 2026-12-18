@@ -28,7 +28,7 @@ export default function Home() {
   const [brandRevealed, setBrandRevealed] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     if (brandRevealed) return
-    const timer = window.setTimeout(() => setBrandRevealed(true), 4300)
+    const timer = window.setTimeout(() => setBrandRevealed(true), 1800)
     return () => window.clearTimeout(timer)
   }, [])
   const [feature, setFeature] = useState(0)
@@ -227,8 +227,8 @@ export default function Home() {
       heroTouch.current = null
     }}>
       {heroSlides.map((item, index) => index === 0 && !reduceMotion
-        ? <video key="hero-morning-video" className={`hero-image ${slide === index ? 'is-active' : ''}`} src="/videos/hero-morning.mp4" poster="/images/hero-morning-poster.jpg" autoPlay muted playsInline loop aria-hidden={slide !== index} />
-        : <img key={item.image} className={`hero-image ${slide === index ? 'is-active' : ''}`} src={index === 0 ? '/images/hero-morning-poster.jpg' : item.image} alt={index === 0 ? t('غرفة معيشة فاخرة بأثاث عاجي') : ''} aria-hidden={slide !== index} />)}
+        ? <video key="hero-morning-video" className={`hero-image ${slide === index ? 'is-active' : ''}`} src="/videos/hero-luxury.mp4" poster="/images/hero-luxury-poster.jpg" autoPlay muted playsInline loop aria-hidden={slide !== index} />
+        : <img key={item.image} className={`hero-image ${slide === index ? 'is-active' : ''}`} src={index === 0 ? '/images/hero-luxury-poster.jpg' : item.image} alt={index === 0 ? t('غرفة معيشة فاخرة بأثاث عاجي') : ''} aria-hidden={slide !== index} />)}
       <div className="hero-shade" />
       {slide === 0 ? <div className={`hero-content hero-brand-content ${brandRevealed ? 'is-revealed' : ''}`} key="brand">
         <h1 className="sr-only">{t('فرشة للأثاث')}</h1>

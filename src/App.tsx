@@ -14,7 +14,6 @@ import NotFound from './pages/NotFound'
 import ProductPage from './pages/ProductPage'
 import Login from './pages/Login'
 const AdminApp = lazy(() => import('./admin/AdminApp'))
-const ExperiencePage = lazy(() => import('./pages/ExperiencePage'))
 import { StoreProvider, useStore } from './store'
 import { formatNumber, whatsappLink } from './data'
 import { CatalogProvider, useCatalog } from './catalog'
@@ -34,18 +33,19 @@ function AnalyticsTracker() {
 }
 
 function Intro() {
-  const [visible, setVisible] = useState(true)
+  const [phase, setPhase] = useState<'show' | 'leaving' | 'done'>('show')
   const { t } = useTranslation()
   useEffect(() => {
     document.body.style.overflow = 'hidden'
-    const timer = setTimeout(() => { document.body.style.overflow = ''; setVisible(false) }, 2000)
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { document.body.style.overflow = ''; setVisible(false) } }
+    const fadeTimer = setTimeout(() => setPhase('leaving'), 2000)
+    const doneTimer = setTimeout(() => { document.body.style.overflow = ''; setPhase('done') }, 3200)
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { document.body.style.overflow = ''; setPhase('done') } }
     document.addEventListener('keydown', onKey)
-    return () => { clearTimeout(timer); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey) }
+    return () => { clearTimeout(fadeTimer); clearTimeout(doneTimer); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey) }
   }, [])
-  if (!visible) return null
-  return <div className="intro-screen" role="dialog" aria-modal="true" aria-label={t('مقدمة فرشة')}>
-    <button onClick={() => { document.body.style.overflow = ''; setVisible(false) }} className="intro-skip">{t('تخطي')} <X size={15} /></button>
+  if (phase === 'done') return null
+  return <div className={`intro-screen ${phase === 'leaving' ? 'leaving' : ''}`} role="dialog" aria-modal="true" aria-label={t('مقدمة فرشة')}>
+    <button onClick={() => { document.body.style.overflow = ''; setPhase('done') }} className="intro-skip">{t('تخطي')} <X size={15} /></button>
     <img src="/images/farsha-logo.png" alt={t('فرشة — Farsha Furniture')} />
     <span>FARSHA — FURNITURE</span>
   </div>
@@ -106,7 +106,7 @@ function StorefrontCart() {
 export default function App() {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
-  const systemPage = pathname.startsWith('/admin') || pathname === '/login' || pathname === '/experience'
+  const systemPage = pathname.startsWith('/admin') || pathname === '/login'
 
   useEffect(() => {
     const language = i18n.resolvedLanguage === 'he' ? 'he' : 'ar'
@@ -128,7 +128,6 @@ export default function App() {
       <Route path="/product/:id" element={<ProductPage />} />
       <Route path="/design" element={<DesignPage />} />
       <Route path="/about" element={<AboutPage />} />
-      <Route path="/experience" element={<Suspense fallback={<div className="admin-loading"><span>جارٍ تحميل التجربة…</span></div>}><ExperiencePage /></Suspense>} />
       <Route path="/login" element={<Login />} />
       <Route path="/admin-login" element={<Login />} />
       <Route path="/admin.html/*" element={<Suspense fallback={<div className="admin-loading"><span>جارٍ تحميل لوحة التحكم…</span></div>}><AdminApp /></Suspense>} />
