@@ -34,7 +34,7 @@ export default function Home() {
   const [brandRevealed, setBrandRevealed] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     if (brandRevealed) return
-    const timer = window.setTimeout(() => setBrandRevealed(true), 2500)
+    const timer = window.setTimeout(() => setBrandRevealed(true), 1800)
     return () => window.clearTimeout(timer)
   }, [])
   const [heroVideo, setHeroVideo] = useState(0)

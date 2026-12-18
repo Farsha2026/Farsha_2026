@@ -34,19 +34,18 @@ function AnalyticsTracker() {
 
 function Intro() {
   const [phase, setPhase] = useState<'show' | 'leaving' | 'done'>('show')
+  const [reduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const { t } = useTranslation()
   useEffect(() => {
     document.body.style.overflow = 'hidden'
-    const fadeTimer = setTimeout(() => setPhase('leaving'), 2000)
-    const doneTimer = setTimeout(() => { document.body.style.overflow = ''; setPhase('done') }, 3200)
+    const fadeTimer = setTimeout(() => setPhase('leaving'), reduceMotion ? 60 : 2000)
+    const doneTimer = setTimeout(() => { document.body.style.overflow = ''; setPhase('done') }, reduceMotion ? 150 : 3200)
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { document.body.style.overflow = ''; setPhase('done') } }
     document.addEventListener('keydown', onKey)
     return () => { clearTimeout(fadeTimer); clearTimeout(doneTimer); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey) }
-  }, [])
+  }, [reduceMotion])
   if (phase === 'done') return null
   return <div className={`intro-screen ${phase === 'leaving' ? 'leaving' : ''}`} role="dialog" aria-modal="true" aria-label={t('مقدمة فرشة')}>
-    <div className="intro-curtain intro-curtain-right" />
-    <div className="intro-curtain intro-curtain-left" />
     <button onClick={() => { document.body.style.overflow = ''; setPhase('done') }} className="intro-skip">{t('تخطي')} <X size={15} /></button>
     <div className="intro-center">
       <img src="/images/farsha-logo.png" alt={t('فرشة — Farsha Furniture')} />
