@@ -25,6 +25,7 @@ export default function Footer() {
       <div className="footer-links">
         <h3>{t('روابط مهمة')}</h3>
         <Link to="/about">{t('من نحن')}</Link>
+        <Link to="/experience">{t('تجربة فرشة')}</Link>
         <Link to="/design">{t('تصميم حسب ذوقك')}</Link>
         <Link to="/" state={{ scrollTo: 'faq' }}>{t('الأسئلة الشائعة')}</Link>
         <Link to="/about" state={{ scrollTo: 'showroom' }}>{t('زيارة المعرض')}</Link>

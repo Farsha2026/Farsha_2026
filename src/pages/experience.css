@@ -1,0 +1,51 @@
+/* Farsha Experience — OVRA-style snapped sections */
+.exp-root { position: fixed; inset: 0; background: #F6F1EC; color: #21170F; overflow: hidden; z-index: 60; }
+.exp-root * { box-sizing: border-box; }
+.exp-stage { position: absolute; inset: 0; overflow: hidden; }
+.exp-track { position: absolute; inset: 0; will-change: transform; }
+.exp-section { position: absolute; left: 0; width: 100%; overflow: hidden; }
+.exp-el { position: absolute; }
+.exp-el img { display: block; width: 100%; height: auto; }
+
+/* chrome */
+.exp-logo { position: absolute; z-index: 30; display: block; }
+.exp-logo img { width: 100%; height: auto; display: block; }
+.exp-nav { position: absolute; z-index: 30; display: flex; align-items: center; }
+.exp-nav a { color: #21170F; text-decoration: none; font-weight: 450; }
+.exp-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.exp-socials { position: absolute; z-index: 30; display: flex; align-items: center; }
+.exp-socials a { color: #21170F; display: grid; place-items: center; }
+.exp-dots { position: absolute; z-index: 30; display: flex; flex-direction: column; gap: 10px; top: 50%; transform: translateY(-50%); }
+.exp-dots button { width: 26px; height: 26px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+.exp-dots button::after { content: ''; width: 7px; height: 7px; border-radius: 50%; border: 1.4px solid #21170F; transition: background-color .25s ease, transform .25s ease; }
+.exp-dots button.active::after { background: #21170F; transform: scale(1.25); }
+.exp-progress-hint { position: absolute; z-index: 30; display: flex; align-items: center; gap: 8px; color: rgba(33,23,15,.55); }
+.exp-progress-hint svg { animation: exp-hint 2s ease-in-out infinite; }
+@keyframes exp-hint { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+html.port .exp-socials { display: none; }
+
+/* giant words */
+.exp-giant { position: absolute; font-family: var(--font-calligraphy); font-weight: 700; line-height: 1.16; white-space: nowrap; pointer-events: none; color: #21170F; }
+.exp-giant .ghost { display: inline-block; visibility: hidden; white-space: nowrap; }
+.exp-giant .strip { position: absolute; top: 0; height: 100%; overflow: hidden; }
+.exp-giant .strip > span { position: absolute; top: 0; white-space: nowrap; }
+
+/* text + buttons */
+.exp-copy { position: absolute; font-weight: 400; color: #21170F; }
+.exp-copy p + p { margin-top: 1em; }
+.exp-btn { position: absolute; display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; border: 1.5px solid #21170F; background: transparent; color: #21170F; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; border-radius: 2px; transition: background-color .25s ease, color .25s ease; }
+.exp-btn:hover { background: #21170F; color: #F6F1EC; }
+.exp-btn svg { flex: none; }
+.exp-price { position: absolute; font-weight: 700; letter-spacing: -0.02em; color: #21170F; }
+.exp-head { position: absolute; font-weight: 600; letter-spacing: -0.025em; color: #21170F; }
+
+/* specs */
+.exp-spec-label { position: absolute; font-weight: 700; color: #21170F; }
+.exp-spec { position: absolute; font-weight: 400; color: #21170F; }
+.exp-spec::before { content: ''; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #21170F; inset-inline-start: -14px; top: .62em; }
+.exp-spec b { font-weight: 700; }
+
+/* intro visibility gate */
+.exp-root .intro-hide { opacity: 0; }
+.exp-root.ready .intro-hide { opacity: 1; }
+.exp-root .anim-hide { opacity: 0; }

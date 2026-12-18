@@ -14,6 +14,7 @@ import NotFound from './pages/NotFound'
 import ProductPage from './pages/ProductPage'
 import Login from './pages/Login'
 const AdminApp = lazy(() => import('./admin/AdminApp'))
+const ExperiencePage = lazy(() => import('./pages/ExperiencePage'))
 import { StoreProvider, useStore } from './store'
 import { formatNumber, whatsappLink } from './data'
 import { CatalogProvider, useCatalog } from './catalog'
@@ -105,7 +106,7 @@ function StorefrontCart() {
 export default function App() {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
-  const systemPage = pathname.startsWith('/admin') || pathname === '/login'
+  const systemPage = pathname.startsWith('/admin') || pathname === '/login' || pathname === '/experience'
 
   useEffect(() => {
     const language = i18n.resolvedLanguage === 'he' ? 'he' : 'ar'
@@ -127,6 +128,7 @@ export default function App() {
       <Route path="/product/:id" element={<ProductPage />} />
       <Route path="/design" element={<DesignPage />} />
       <Route path="/about" element={<AboutPage />} />
+      <Route path="/experience" element={<Suspense fallback={<div className="admin-loading"><span>جارٍ تحميل التجربة…</span></div>}><ExperiencePage /></Suspense>} />
       <Route path="/login" element={<Login />} />
       <Route path="/admin-login" element={<Login />} />
       <Route path="/admin.html/*" element={<Suspense fallback={<div className="admin-loading"><span>جارٍ تحميل لوحة التحكم…</span></div>}><AdminApp /></Suspense>} />

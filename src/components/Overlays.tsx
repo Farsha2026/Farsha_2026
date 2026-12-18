@@ -69,6 +69,7 @@ export default function Overlays() {
           </button>
           <Link to="/" onClick={closeAll}>{t('الرئيسية')} <ArrowLeft size={17} /></Link>
           <Link to="/category/all" onClick={closeAll}>{t('جميع المنتجات')} <ArrowLeft size={17} /></Link>
+          <Link to="/experience" onClick={closeAll}>{t('تجربة فرشة')} <ArrowLeft size={17} /></Link>
           <Link to="/design" onClick={closeAll}>{t('تصميم حسب ذوقك')} <ArrowLeft size={17} /></Link>
           <div className="drawer-group">
             <span>{t('تسوّق حسب القسم')}</span>
