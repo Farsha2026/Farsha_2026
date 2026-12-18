@@ -7,6 +7,7 @@ import { formatNumber, formatPrice, formatStorePrice, getProductUnitPrice, whats
 import { useStore } from '../store'
 import { useCatalog } from '../catalog'
 import { trpc } from '../providers/trpc'
+import { trackProductView } from '../analytics'
 import NotFound from './NotFound'
 
 export default function ProductPage() {
@@ -26,6 +27,10 @@ export default function ProductPage() {
     setImage(0); setQty(1); setLightbox(false)
     if (product) { setColor(product.colors[0].name); setSize(product.sizes[0]) }
   }, [id, product?.id])
+
+  useEffect(() => {
+    if (product) trackProductView(window.location.pathname, product.id)
+  }, [product?.id])
 
   useEffect(() => {
     if (!lightbox) return

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes } from 'react-router'
 import { Toaster } from 'sonner'
-import { LayoutDashboard, Package, Tags, Percent, ClipboardList, Images, Settings, Store, Menu, X, LogOut, ExternalLink } from 'lucide-react'
+import { LayoutDashboard, Package, Tags, Percent, ClipboardList, Images, Settings, Store, Menu, X, LogOut, ExternalLink, BarChart3 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import DashboardPage from './DashboardPage'
+import StatsPage from './StatsPage'
 import ProductsPage from './ProductsPage'
 import ProductEditor from './ProductEditor'
 import CategoriesPage from './CategoriesPage'
@@ -15,6 +16,7 @@ import './Admin.css'
 
 const navigation = [
   { to: '/admin.html', label: 'الرئيسية', icon: LayoutDashboard, end: true },
+  { to: '/admin.html/stats', label: 'الإحصاءات', icon: BarChart3 },
   { to: '/admin.html/products', label: 'المنتجات', icon: Package },
   { to: '/admin.html/categories', label: 'الأقسام', icon: Tags },
   { to: '/admin.html/discounts', label: 'التخفيضات', icon: Percent },
@@ -80,6 +82,7 @@ export default function AdminApp() {
       <main className="admin-main">
         <Routes>
           <Route index element={<DashboardPage />} />
+          <Route path="stats" element={<StatsPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="products/new" element={<ProductEditor />} />
           <Route path="products/:id/edit" element={<ProductEditor />} />

@@ -8,6 +8,16 @@ import seedData from '../seed/store-seed.json'
 export type FileRow = { key: string; ownerId: number; name: string; size: number; createdAt: Date }
 export type SessionRow = { id: number; tokenHash: string; userId: number; expiresAt: Date; createdAt: Date }
 export type SettingRow = { key: string; value: StoreSettings; updatedAt: Date }
+export type AnalyticsDayRow = {
+  date: string
+  views: number
+  whatsapp: number
+  products: Record<string, number>
+  pages: Record<string, number>
+  devices: Record<string, number>
+  refs: Record<string, number>
+  langs: Record<string, number>
+}
 
 export type Collections = {
   categories: CategoryRow
@@ -18,6 +28,7 @@ export type Collections = {
   orders: OrderRequestRow
   users: User
   sessions: SessionRow
+  analytics: AnalyticsDayRow
 }
 
 export type CollectionName = keyof Collections

@@ -18,6 +18,19 @@ import { StoreProvider, useStore } from './store'
 import { formatNumber, whatsappLink } from './data'
 import { CatalogProvider, useCatalog } from './catalog'
 import { WhatsAppIcon } from './components/BrandIcons'
+import { initWhatsappTracking, trackPageview } from './analytics'
+
+function AnalyticsTracker() {
+  const location = useLocation()
+  const { i18n } = useTranslation()
+  useEffect(() => { initWhatsappTracking() }, [])
+  useEffect(() => {
+    const lang = i18n.resolvedLanguage === 'he' ? 'he' : 'ar'
+    const raw = `${window.location.pathname}${window.location.search}`
+    trackPageview(raw, lang)
+  }, [location.pathname, location.search, i18n.resolvedLanguage])
+  return null
+}
 
 function Intro() {
   const [visible, setVisible] = useState(true)
@@ -106,6 +119,7 @@ export default function App() {
     {!systemPage && <Intro />}
     <ScrollManager />
     <ScrollRevealManager />
+    <AnalyticsTracker />
     {!systemPage && <Header />}
     <Routes>
       <Route path="/" element={<Home />} />
