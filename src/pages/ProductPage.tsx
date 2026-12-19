@@ -61,7 +61,7 @@ export default function ProductPage() {
   const hasCare = Boolean(product.care.trim())
   const hasDelivery = Boolean(product.delivery.trim())
   const productUrl = window.location.href
-  const orderText = productUrl
+  const orderText = `${t('مرحباً فرشة، أريد طلب:')} ${name}\n${productUrl}`
   const share = async () => {
     const data = { title: name, text: t(product.description), url: window.location.href }
     try {
