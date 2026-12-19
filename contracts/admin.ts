@@ -92,6 +92,16 @@ export const settingsInput = z.object({
     ctaHe: z.string().trim().max(255),
     link: z.string().trim().max(500).refine((value) => !value || value.startsWith('/'), { message: 'الرابط يجب أن يبدأ بـ /' }),
   })).min(2).max(6),
+  features: z.array(z.object({
+    image: z.string().trim().min(1).max(1000),
+    titleAr: z.string().trim().min(1).max(255),
+    titleHe: z.string().trim().min(1).max(255),
+    textAr: z.string().trim().min(1).max(1000),
+    textHe: z.string().trim().min(1).max(1000),
+    ctaAr: z.string().trim().min(1).max(255),
+    ctaHe: z.string().trim().min(1).max(255),
+    link: z.string().trim().min(1).max(500).refine((value) => value.startsWith('/'), { message: 'الرابط يجب أن يبدأ بـ /' }),
+  })).length(3),
   faqs: z.array(z.object({
     id: z.string().trim().min(1).max(80),
     questionAr: z.string().trim().min(1).max(500),

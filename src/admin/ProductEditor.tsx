@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowRight, Check, Copy, Languages, LoaderCircle, Plus, Save, Trash2, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { trpc } from '../providers/trpc'
@@ -76,12 +76,15 @@ function Field({ label, children, wide = false }: { label: string; children: Rea
 
 export default function ProductEditor() {
   const { id } = useParams()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const productsQuery = trpc.admin.products.useQuery()
   const categoriesQuery = trpc.admin.categories.useQuery()
   const settingsQuery = trpc.admin.settings.useQuery()
   const saveSettings = trpc.admin.updateSettings.useMutation()
   const editing = id ? productsQuery.data?.find((product) => product.id === id) : undefined
+  const duplicateId = id ? null : searchParams.get('duplicate')
+  const duplicateSource = duplicateId ? productsQuery.data?.find((product) => product.id === duplicateId) : undefined
   const [form, setForm] = useState<ProductInput>(blankProduct)
   const [initialForm, setInitialForm] = useState<ProductInput>(blankProduct)
   const [customColorName, setCustomColorName] = useState('')
@@ -103,6 +106,30 @@ export default function ProductEditor() {
     setForm(loaded)
     setInitialForm(loaded)
   }, [editing?.id])
+
+  useEffect(() => {
+    if (id || !duplicateId || !duplicateSource) return
+    const sizeVariants = duplicateSource.sizeVariants?.length ? duplicateSource.sizeVariants : duplicateSource.sizes.map((size, index) => ({
+      nameAr: size,
+      nameHe: duplicateSource.sizesHe[index] || size,
+      price: duplicateSource.price,
+    }))
+    const duplicated: ProductInput = {
+      ...duplicateSource,
+      id: undefined,
+      nameAr: `نسخة من ${duplicateSource.nameAr}`.slice(0, 255),
+      nameHe: `עותק של ${duplicateSource.nameHe}`.slice(0, 255),
+      sku: '',
+      rating: 5,
+      reviews: 0,
+      active: false,
+      outOfStock: false,
+      featured: false,
+      sizeVariants,
+    }
+    setForm(duplicated)
+    setInitialForm(duplicated)
+  }, [duplicateSource?.id, duplicateId, id])
 
   useEffect(() => {
     if (!id && categoriesQuery.data?.length && !form.categoryId) {
@@ -215,13 +242,14 @@ export default function ProductEditor() {
     } catch (error) { toast.error(error instanceof Error ? error.message : 'تعذر حفظ المنتج') }
   }
 
-  if (id && productsQuery.isLoading) return <AdminLoading />
+  if ((id || duplicateId) && productsQuery.isLoading) return <AdminLoading />
   if (id && !editing) return <div className="admin-empty"><h2>المنتج غير موجود</h2><Link className="admin-button secondary" to="/admin.html/products">العودة للمنتجات</Link></div>
+  if (duplicateId && !duplicateSource) return <div className="admin-empty"><h2>المنتج المراد تكراره غير موجود</h2><Link className="admin-button secondary" to="/admin.html/products">العودة للمنتجات</Link></div>
 
   const badgeValue = BADGE_OPTIONS.some((badge) => badge.ar === form.badgeAr) ? form.badgeAr || '' : form.badgeAr || ''
 
   return <form className="admin-page admin-editor" onSubmit={submit}>
-    <div className="admin-page-heading"><div><Link className="admin-back-link" to="/admin.html/products"><ArrowRight size={17} />العودة للمنتجات</Link><h1>{id ? `تعديل: ${form.nameAr}` : 'إضافة منتج جديد'}</h1><p>أدخل المحتوى بالعربية والعبرية، ثم الصور والسعر والخيارات.</p></div><div className="admin-heading-actions"><button type="button" className="admin-button secondary" onClick={resetForm} disabled={!isDirty || save.isPending}><Undo2 size={17} />تراجع عن التعديلات</button><button className="admin-button" type="submit" disabled={save.isPending}>{save.isPending ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}{save.isPending ? 'جارٍ الحفظ…' : 'حفظ المنتج'}</button></div></div>
+    <div className="admin-page-heading"><div><Link className="admin-back-link" to="/admin.html/products"><ArrowRight size={17} />العودة للمنتجات</Link><h1>{id ? `تعديل: ${form.nameAr}` : duplicateSource ? `تكرار: ${duplicateSource.nameAr}` : 'إضافة منتج جديد'}</h1><p>{duplicateSource ? 'نُسخت كل التفاصيل والصور. المنتج الجديد مخفي وبرمز SKU جديد؛ عدّل ما تريد ثم احفظه.' : 'أدخل المحتوى بالعربية والعبرية، ثم الصور والسعر والخيارات.'}</p></div><div className="admin-heading-actions"><button type="button" className="admin-button secondary" onClick={resetForm} disabled={!isDirty || save.isPending}><Undo2 size={17} />تراجع عن التعديلات</button><button className="admin-button" type="submit" disabled={save.isPending}>{save.isPending ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}{save.isPending ? 'جارٍ الحفظ…' : duplicateSource ? 'حفظ كمنتج جديد' : 'حفظ المنتج'}</button></div></div>
     <div className="admin-editor-layout"><div className="admin-editor-sections">
       <section className="admin-panel admin-form-section">
         <div className="admin-section-heading"><div><h2>المحتوى الأساسي</h2><p>الاسم والوصف والقسم والرابط الداخلي.</p></div><button type="button" className="admin-button secondary admin-translate-button" disabled={translate.isPending} onClick={() => void translateFromHebrew()}>{translate.isPending ? <LoaderCircle className="spin" size={17} /> : <Languages size={17} />}{translate.isPending ? 'جارٍ الترجمة…' : 'ترجمة من العبرية إلى العربية'}</button></div>
@@ -310,10 +338,10 @@ export default function ProductEditor() {
         <Field label="ההכנה והמשלוח בעברית"><textarea rows={3} dir="rtl" value={form.deliveryHe} onChange={(event) => update('deliveryHe', event.target.value)} /></Field>
       </div></section>
 
-      <div className="admin-form-actions"><button type="button" className="admin-button secondary" onClick={resetForm} disabled={!isDirty || save.isPending}><Undo2 size={17} />تراجع عن التعديلات</button><button className="admin-button admin-save-wide" type="submit" disabled={save.isPending}>{save.isPending ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}{save.isPending ? 'جارٍ الحفظ…' : 'حفظ المنتج'}</button></div>
+      <div className="admin-form-actions"><button type="button" className="admin-button secondary" onClick={resetForm} disabled={!isDirty || save.isPending}><Undo2 size={17} />تراجع عن التعديلات</button><button className="admin-button admin-save-wide" type="submit" disabled={save.isPending}>{save.isPending ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}{save.isPending ? 'جارٍ الحفظ…' : duplicateSource ? 'حفظ كمنتج جديد' : 'حفظ المنتج'}</button></div>
     </div>
 
-    <aside className="admin-editor-side"><section className="admin-panel"><div className="admin-section-heading"><h2>حالة المنتج</h2></div><label className="admin-field"><span>حالة المنتج</span><select value={!form.active ? 'hidden' : form.outOfStock ? 'out' : 'active'} onChange={(event) => { const value = event.target.value; setForm((current) => ({ ...current, active: value !== 'hidden', outOfStock: value === 'out' })) }}><option value="active">نشط — ظاهر ويمكن طلبه</option><option value="hidden">مخفي — لا يظهر في المتجر</option><option value="out">نفذ المخزون — ظاهر لكن لا يمكن طلبه</option></select></label><label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(event) => update('featured', event.target.checked)} /><span><strong>منتج مميز</strong><small>لاستخدامه في العروض المختارة</small></span></label><label className="admin-check"><input type="checkbox" checked={form.deliveryIncluded} onChange={(event) => update('deliveryIncluded', event.target.checked)} /><span><strong>شامل التوصيل والتركيب</strong><small>يظهر شعار التوصيل والتركيب في صفحة المنتج</small></span></label></section><section className="admin-panel admin-product-preview"><AdminImage src={form.image} alt={form.nameAr} /><span>{form.nameAr || 'اسم المنتج'}</span><strong>{formatPrice(form.price)}</strong>{form.oldPrice && <del>{formatPrice(form.oldPrice)}</del>}</section><button className="admin-button admin-save-wide" type="submit" disabled={save.isPending}><Save size={17} />حفظ ونشر التعديلات</button><button type="button" className="admin-button secondary admin-save-wide" onClick={resetForm} disabled={!isDirty || save.isPending}><Undo2 size={17} />تراجع عن التعديلات</button></aside>
+    <aside className="admin-editor-side"><section className="admin-panel"><div className="admin-section-heading"><h2>حالة المنتج</h2></div><label className="admin-field"><span>حالة المنتج</span><select value={!form.active ? 'hidden' : form.outOfStock ? 'out' : 'active'} onChange={(event) => { const value = event.target.value; setForm((current) => ({ ...current, active: value !== 'hidden', outOfStock: value === 'out' })) }}><option value="active">نشط — ظاهر ويمكن طلبه</option><option value="hidden">مخفي — لا يظهر في المتجر</option><option value="out">نفذ المخزون — ظاهر لكن لا يمكن طلبه</option></select></label><label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(event) => update('featured', event.target.checked)} /><span><strong>منتج مميز</strong><small>لاستخدامه في العروض المختارة</small></span></label><label className="admin-check"><input type="checkbox" checked={form.deliveryIncluded} onChange={(event) => update('deliveryIncluded', event.target.checked)} /><span><strong>شامل التوصيل والتركيب</strong><small>يظهر شعار التوصيل والتركيب في صفحة المنتج</small></span></label></section><section className="admin-panel admin-product-preview"><AdminImage src={form.image} alt={form.nameAr} /><span>{form.nameAr || 'اسم المنتج'}</span><strong>{formatPrice(form.price)}</strong>{form.oldPrice && <del>{formatPrice(form.oldPrice)}</del>}</section><button className="admin-button admin-save-wide" type="submit" disabled={save.isPending}><Save size={17} />{duplicateSource ? 'حفظ كمنتج جديد' : 'حفظ ونشر التعديلات'}</button><button type="button" className="admin-button secondary admin-save-wide" onClick={resetForm} disabled={!isDirty || save.isPending}><Undo2 size={17} />تراجع عن التعديلات</button></aside>
     </div>
   </form>
 }

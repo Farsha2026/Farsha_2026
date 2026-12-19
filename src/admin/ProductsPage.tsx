@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Edit3, Plus, Search, Trash2, Package, MoveVertical } from 'lucide-react'
+import { Copy, Edit3, Plus, Search, Trash2, Package, MoveVertical } from 'lucide-react'
 import { toast } from 'sonner'
 import { trpc } from '../providers/trpc'
 import { formatPrice } from '../data'
@@ -139,7 +139,7 @@ export default function ProductsPage() {
         <td><select className="admin-inline-select admin-badge-select" value={(product.badgeAr || '').trim()} disabled={saving || upsert.isPending} onChange={(event) => void changeBadge(product, event.target.value)} aria-label="شارة المنتج"><option value="">بدون شارة</option>{badgeOptions.map((badge) => <option value={badge} key={badge}>{badge}</option>)}</select></td>
         <td><div className="admin-price-cell"><input className="admin-inline-input admin-price-input" type="number" min="0" dir="ltr" value={draft.price} disabled={saving} onChange={(event) => setDraft(product.id, { price: event.target.value })} onBlur={() => commit(product)} onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur() }} aria-label="سعر المنتج" />{product.oldPrice ? <del>{formatPrice(product.oldPrice)}</del> : null}</div></td>
         <td><select className={`admin-inline-select admin-status-select ${statusOf(product)}`} value={statusOf(product)} disabled={saving || upsert.isPending} onChange={(event) => changeStatus(product, event.target.value)} aria-label="حالة المنتج">{Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></td>
-        <td><div className="admin-row-actions"><Link to={`/admin.html/products/${product.id}/edit`} aria-label={`تعديل ${product.nameAr}`}><Edit3 size={17} /></Link><button className="danger" disabled={remove.isPending} onClick={() => { if (window.confirm(`حذف «${product.nameAr}» نهائياً؟`)) remove.mutate({ id: product.id }) }} aria-label={`حذف ${product.nameAr}`}><Trash2 size={17} /></button></div></td>
+        <td><div className="admin-row-actions"><Link to={`/admin.html/products/${product.id}/edit`} aria-label={`تعديل ${product.nameAr}`} title="تعديل المنتج"><Edit3 size={17} /></Link><Link to={`/admin.html/products/new?duplicate=${encodeURIComponent(product.id)}`} aria-label={`تكرار ${product.nameAr}`} title="تكرار المنتج"><Copy size={17} /></Link><button className="danger" disabled={remove.isPending} onClick={() => { if (window.confirm(`حذف «${product.nameAr}» نهائياً؟`)) remove.mutate({ id: product.id }) }} aria-label={`حذف ${product.nameAr}`} title="حذف المنتج"><Trash2 size={17} /></button></div></td>
       </SortableRow>
     })}</tbody></SortableContext></table></div>{!products.length && <div className="admin-empty"><Package size={30} /><h3>لا توجد نتائج</h3><p>غيّر البحث أو أضف منتجاً جديداً.</p></div>}</section></DndContext>}
   </div>

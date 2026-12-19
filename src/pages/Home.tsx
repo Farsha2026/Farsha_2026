@@ -8,12 +8,6 @@ import { useCatalog } from '../catalog'
 
 const heroIcons = [Truck, Truck, Sofa, Ruler]
 
-const features = [
-  { title: 'معرضنا في مجدل شمس — الشمال', text: 'تفضل بزيارتنا وشاهد القطع عن قرب، وخامات وألوان تلمسها بيدك قبل أن تختار.', image: '/images/hero-interior.webp', cta: 'من نحن', link: '/about' },
-  { title: 'شحن وتركيب لكافة أنحاء البلاد', text: 'نوصل طلبك حتى باب البيت، مع تركيب احترافي.', image: '/images/hero-living.webp', cta: 'عرض كل المنتجات', link: '/category/all' },
-  { title: 'تفصيل حسب ذوقك ومساحتك', text: 'اختر الخامة واللون والمقاس، وننفّذ القطعة كما تخيّلتها تمامًا.', image: '/images/fabric-boucle.webp', cta: 'ابدأ تصميم غرفتك', link: '/design' },
-]
-
 const heroVideoSources = [
   { src: '/videos/hero-luxury.mp4', poster: '/images/hero-luxury-poster.jpg' },
   { src: '/videos/hero-bedroom.mp4', poster: '/images/hero-bedroom-poster.jpg' },
@@ -82,6 +76,13 @@ export default function Home() {
     text: i18n.resolvedLanguage === 'he' ? hero.textHe : hero.textAr,
     cta: i18n.resolvedLanguage === 'he' ? hero.ctaHe : hero.ctaAr,
     link: hero.link,
+  }))
+  const features = settings.features.map((item) => ({
+    image: item.image,
+    title: isHebrew ? item.titleHe : item.titleAr,
+    text: isHebrew ? item.textHe : item.textAr,
+    cta: isHebrew ? item.ctaHe : item.ctaAr,
+    link: item.link,
   }))
   const filtered = (tab === 'all' ? products : products.filter((product) => product.categoryId === tab)).slice(0, tab === 'all' ? 8 : 12)
   const saleSection = settings.saleSection
@@ -340,25 +341,6 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="design-service container-wide" data-reveal aria-labelledby="design-service-title">
-      <div className="design-service-copy">
-        <div className="design-service-main">
-          <PencilRuler size={31} strokeWidth={1.2} />
-          <span>{t('مساحتك، على مقاسك')}</span>
-          <h2 id="design-service-title">{t('تصميم حسب ذوقك')}</h2>
-          <p>{t('أدخل مقاسات غرفتك، رتّب القطع داخل مخطط تفاعلي، وأرسل لنا احتياجك لنراجع معك التفاصيل والخامات.')}</p>
-        </div>
-        <div className="design-service-actions">
-          <ul>
-            <li><Ruler size={18} /><span>{t('مقاسات حقيقية ومساحة محسوبة')}</span></li>
-            <li><Move size={18} /><span>{t('تحريك وتدوير القطع بسهولة')}</span></li>
-            <li><Send size={18} /><span>{t('رابط يحفظ الرسمة والمقاسات')}</span></li>
-          </ul>
-          <Link to="/design">{t('ابدأ تصميم غرفتك')}<ArrowLeft size={18} /></Link>
-        </div>
-      </div>
-    </section>
-
     <section className="products-section container-wide" data-reveal aria-labelledby="products-title">
       <h2 className="sr-only" id="products-title">{t('منتجات فرشة')}</h2>
       <div className="product-tabs" role="tablist" aria-label={t('تصفية المنتجات')}>
@@ -384,6 +366,25 @@ export default function Home() {
       </div>
     </section>}
 
+    <section className="design-service container-wide" data-reveal aria-labelledby="design-service-title">
+      <div className="design-service-copy">
+        <div className="design-service-main">
+          <PencilRuler size={31} strokeWidth={1.2} />
+          <span>{t('مساحتك، على مقاسك')}</span>
+          <h2 id="design-service-title">{t('تصميم حسب ذوقك')}</h2>
+          <p>{t('أدخل مقاسات غرفتك، رتّب القطع داخل مخطط تفاعلي، وأرسل لنا احتياجك لنراجع معك التفاصيل والخامات.')}</p>
+        </div>
+        <div className="design-service-actions">
+          <ul>
+            <li><Ruler size={18} /><span>{t('مقاسات حقيقية ومساحة محسوبة')}</span></li>
+            <li><Move size={18} /><span>{t('تحريك وتدوير القطع بسهولة')}</span></li>
+            <li><Send size={18} /><span>{t('رابط يحفظ الرسمة والمقاسات')}</span></li>
+          </ul>
+          <Link to="/design">{t('ابدأ تصميم غرفتك')}<ArrowLeft size={18} /></Link>
+        </div>
+      </div>
+    </section>
+
     <section className="feature-slider" data-reveal style={{ backgroundImage: `url(${features[feature].image})` }} aria-label={t('عن فرشة وخدماتنا')} onTouchStart={(event) => { featureTouch.current = event.touches[0].clientX }} onTouchEnd={(event) => {
       if (featureTouch.current === null) return
       const distance = event.changedTouches[0].clientX - featureTouch.current
@@ -392,9 +393,9 @@ export default function Home() {
     }}>
       <div className="feature-overlay" />
       <div className="feature-content" key={feature}>
-        <h2>{t(features[feature].title)}</h2>
-        <p>{t(features[feature].text)}</p>
-        <Link to={features[feature].link}>{t(features[feature].cta)} <ArrowLeft size={18} /></Link>
+        <h2>{features[feature].title}</h2>
+        <p>{features[feature].text}</p>
+        <Link to={features[feature].link}>{features[feature].cta} <ArrowLeft size={18} /></Link>
       </div>
       <div className="feature-dots">{features.map((_, index) => <button key={index} className={feature === index ? 'active' : ''} onClick={() => setFeature(index)} aria-label={t('عرض التفصيل {{number}}', { number: index + 1 })} />)}</div>
       <button className="feature-arrow next" onClick={() => setFeature((feature + 1) % features.length)} aria-label={t('التالي')}><ChevronRight size={24} /></button>

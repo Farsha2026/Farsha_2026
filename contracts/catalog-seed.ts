@@ -195,9 +195,54 @@ export type CustomColor = {
   value: string
 }
 
+export type FeatureSetting = {
+  image: string
+  titleAr: string
+  titleHe: string
+  textAr: string
+  textHe: string
+  ctaAr: string
+  ctaHe: string
+  link: string
+}
+
+export const DEFAULT_FEATURES: FeatureSetting[] = [
+  {
+    image: '/images/hero-interior.webp',
+    titleAr: 'زوروا معرض فرشة',
+    titleHe: 'בואו לבקר באולם התצוגה של פרשה',
+    textAr: 'تفضل بزيارتنا وشاهد القطع عن قرب، وخامات وألوان تلمسها بيدك قبل أن تختار.',
+    textHe: 'בואו לראות את הפריטים מקרוב, ולגעת בחומרים ובצבעים לפני שתבחרו.',
+    ctaAr: 'من نحن',
+    ctaHe: 'עלינו',
+    link: '/about',
+  },
+  {
+    image: '/images/hero-living.webp',
+    titleAr: 'شحن وتركيب لكافة أنحاء البلاد',
+    titleHe: 'משלוח והרכבה לכל רחבי הארץ',
+    textAr: 'نوصل طلبك حتى باب البيت، مع تركيب احترافي.',
+    textHe: 'נגיע עד פתח הבית, כולל הרכבה מקצועית.',
+    ctaAr: 'عرض كل المنتجات',
+    ctaHe: 'לכל המוצרים',
+    link: '/category/all',
+  },
+  {
+    image: '/images/fabric-boucle.webp',
+    titleAr: 'تفصيل حسب ذوقك ومساحتك',
+    titleHe: 'התאמה אישית לטעם ולחלל שלכם',
+    textAr: 'اختر الخامة واللون والمقاس، وننفّذ القطعة كما تخيّلتها تمامًا.',
+    textHe: 'בחרו חומר, צבע ומידות, ונייצר את הפריט בדיוק כפי שדמיינתם.',
+    ctaAr: 'ابدأ تصميم غرفتك',
+    ctaHe: 'התחילו לעצב את החדר',
+    link: '/design',
+  },
+]
+
 export type StoreSettings = {
   contact: typeof CONTACT
   hero: HeroSetting[]
+  features: FeatureSetting[]
   faqs: FaqSetting[]
   about: AboutSettings
   customColors: CustomColor[]
@@ -279,6 +324,7 @@ const blankHeroSlide: HeroSetting = {
 export const DEFAULT_SETTINGS: StoreSettings = {
   contact: CONTACT,
   about: DEFAULT_ABOUT,
+  features: DEFAULT_FEATURES,
   customColors: [],
   saleSection: { visible: false, productIds: [] },
   footer: DEFAULT_FOOTER,
@@ -324,6 +370,7 @@ export function normalizeSettings(value?: Partial<StoreSettings> | null): StoreS
   return {
     contact: { ...DEFAULT_SETTINGS.contact, ...value?.contact },
     hero: normalizeHero(value?.hero),
+    features: DEFAULT_FEATURES.map((feature, index) => ({ ...feature, ...value?.features?.[index] })),
     faqs: Array.isArray(value?.faqs) ? value.faqs : DEFAULT_SETTINGS.faqs,
     about: normalizeAbout(value?.about),
     customColors: Array.isArray(value?.customColors) ? value.customColors.filter((color) => color && color.name && /^#[0-9A-Fa-f]{6}$/.test(color.value)).map((color) => ({ name: color.name, nameHe: color.nameHe || color.name, value: color.value })) : [],
