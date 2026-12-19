@@ -650,7 +650,8 @@
 .category-reel-band.is-dragging { cursor: grabbing; }
 .category-reel-card { position: absolute; top: 0; left: 0; display: block; overflow: hidden; background: color-mix(in oklch, var(--p-taupe) 34%, var(--p-bone)); will-change: transform; filter: drop-shadow(0 8px 12px oklch(.28 .02 55 / .18)) drop-shadow(0 30px 44px color-mix(in oklch, var(--p-clay) 38%, transparent)); }
 .category-reel-card > img { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); object-fit: cover; pointer-events: none; }
-.category-reel-label { position: absolute; z-index: 2; inset-inline: 8px; bottom: 12px; margin-inline: auto; width: fit-content; max-width: calc(100% - 14px); padding: 6px 14px; border-radius: 999px; background: var(--p-clay); color: #fff; box-shadow: 0 8px 18px color-mix(in oklch, var(--p-clay) 45%, transparent); font-family: var(--font-display); font-size: 11px; font-weight: 500; line-height: 1.4; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.category-reel-label { position: absolute; z-index: 2; inset-inline: 10px; bottom: 12px; margin-inline: auto; width: fit-content; max-width: calc(100% - 20px); padding: 0 2px; border-radius: 0; background: transparent; color: var(--p-ivory); box-shadow: none; font-family: var(--font-display); font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; text-shadow: 0 1px 3px oklch(.12 .01 75 / .9), 0 5px 16px oklch(.12 .01 75 / .65); pointer-events: none; }
+.category-reel-line { display: block; white-space: nowrap; }
 @keyframes category-reel-rise { from { opacity: 0; transform: translateY(44px); } to { opacity: 1; transform: none; } }
 
 .design-service { margin-bottom: 64px; background: transparent; }
@@ -689,7 +690,7 @@
   .category-section { padding-top: 72px; padding-bottom: 82px; }
   .category-heading { margin-bottom: 44px; }
   .category-reel-band { height: 330px; }
-  .category-reel-label { font-size: 13.5px; }
+  .category-reel-label { font-size: 16px; }
   .design-service { margin-bottom: 82px; }
   .design-service-copy { grid-template-columns: 1.08fr .92fr; gap: 52px; padding: 42px 40px; }
   .design-service-main > p { font-size: 15px; }
@@ -701,7 +702,7 @@
 
 @media (min-width: 1024px) {
   .category-reel-band { height: 442px; }
-  .category-reel-label { padding: 7px 13px; font-size: 14px; }
+  .category-reel-label { padding: 0 2px; font-size: 16px; }
   .design-service-copy { padding: 46px 54px; gap: 7vw; }
   .process-section { padding: 84px 0; }
   .process-inner { grid-template-columns: .65fr 2fr; align-items: start; gap: 64px; }

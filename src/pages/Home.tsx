@@ -20,6 +20,23 @@ const heroVideoSources = [
   { src: '/videos/hero-dining.mp4', poster: '/images/hero-dining-poster.jpg' },
 ]
 
+const stableCategoryLines = (name: string) => {
+  const words = name.trim().split(/\s+/)
+  if (words.length < 2 || name.trim().length <= 11) return [name]
+  let splitAt = 1
+  let smallestDifference = Number.POSITIVE_INFINITY
+  for (let index = 1; index < words.length; index++) {
+    const left = words.slice(0, index).join(' ')
+    const right = words.slice(index).join(' ')
+    const difference = Math.abs(left.length - right.length)
+    if (difference < smallestDifference) {
+      splitAt = index
+      smallestDifference = difference
+    }
+  }
+  return [words.slice(0, splitAt).join(' '), words.slice(splitAt).join(' ')]
+}
+
 const storePhotos = [
   { image: '/images/hero-living.webp', alt: 'صالة واسعة بأثاث عاجي وتفاصيل خشبية', caption: 'تنسيقات صالة تجمع الراحة والخطوط الهادئة.' },
   { image: '/images/hero-interior.webp', alt: 'ركن معيشة بألوان طبيعية وإضاءة دافئة', caption: 'ألوان وخامات تساعدك على تخيّل بيتك.' },
@@ -316,7 +333,7 @@ export default function Home() {
             const duplicate = copy > 0
             return <Link to={`/category/${category.id}`} className="category-reel-card" key={`${copy}-${category.id}`} data-index={copy * categories.length + index} aria-hidden={duplicate || undefined} tabIndex={duplicate ? -1 : undefined}>
               <img src={category.image} alt={duplicate ? '' : t(category.name)} draggable={false} />
-              <span className="category-reel-label">{t(category.name)}</span>
+              <span className="category-reel-label">{stableCategoryLines(t(category.name)).map((line) => <span className="category-reel-line" key={line}>{line}</span>)}</span>
             </Link>
           }))}
         </div>
