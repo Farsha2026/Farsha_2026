@@ -31,7 +31,7 @@ export default function ContentPage() {
   const updateContact = (key: keyof SettingsInput['contact'], value: string) => setForm((current) => current ? { ...current, contact: { ...current.contact, [key]: value } } : current)
   const updateFooter = (key: keyof SettingsInput['footer'], value: string) => setForm((current) => current ? { ...current, footer: { ...current.footer, [key]: value } } : current)
   const updateHero = (index: number, key: keyof SettingsInput['hero'][number], value: string) => setForm((current) => current ? { ...current, hero: current.hero.map((hero, heroIndex) => heroIndex === index ? { ...hero, [key]: value } : hero) } : current)
-  const updateFeature = (index: number, key: keyof SettingsInput['features'][number], value: string) => setForm((current) => current ? { ...current, features: current.features.map((feature, featureIndex) => featureIndex === index ? { ...feature, [key]: value } : feature) } : current)
+  const updateFeature = <K extends keyof SettingsInput['features'][number]>(index: number, key: K, value: SettingsInput['features'][number][K]) => setForm((current) => current ? { ...current, features: current.features.map((feature, featureIndex) => featureIndex === index ? { ...feature, [key]: value } : feature) } : current)
   const addHero = () => setForm((current) => current ? { ...current, hero: [...current.hero, { image: '', titleAr: '', titleLine2Ar: '', titleHe: '', titleLine2He: '', textAr: '', textHe: '', ctaAr: '', ctaHe: '', link: '/category/all' }] } : current)
   const removeHero = (index: number) => {
     if (form.hero.length <= 2) { toast.error('يجب إبقاء شريحتين على الأقل'); return }
@@ -133,9 +133,10 @@ export default function ContentPage() {
         </article>)}
       </section>
 
-      <section className="admin-panel admin-form-section"><div className="admin-section-heading"><div><h2>سلايدر المعرض والخدمات</h2><p>القسم الظاهر بعد «تصميم حسب ذوقك». عدّل الصورة والعنوان والنص والزر لكل شريحة بالعربية والعبرية.</p></div></div>
+      <section className="admin-panel admin-form-section"><div className="admin-section-heading"><div><h2>سلايدر المعرض والخدمات</h2><p>عدّل الصورة والنصوص والروابط، أو أخفِ أي شريحة مؤقتًا دون حذف محتواها.</p></div></div>
         <div className="admin-feature-list">{form.features.map((feature, index) => <article className="admin-hero-slide" key={index}>
-          <div className="admin-hero-slide-heading"><strong>الشريحة {index + 1}</strong></div>
+          <div className="admin-hero-slide-heading"><strong>الشريحة {index + 1}</strong><span className="admin-count-chip">{feature.visible ? 'ظاهرة' : 'مخفية'}</span></div>
+          <label className="admin-check admin-feature-visibility"><input type="checkbox" checked={feature.visible} onChange={(event) => updateFeature(index, 'visible', event.target.checked)} /><span><strong>إظهار الشريحة في الموقع</strong><small>أوقف هذا الخيار لإخفاء الشريحة مع الاحتفاظ بصورتها ونصوصها في لوحة التحكم.</small></span></label>
           <div className="admin-hero-editor"><ImageField label={`صورة الشريحة ${index + 1}`} value={feature.image} onChange={(value) => updateFeature(index, 'image', value)} /><div className="admin-form-grid">
             <label className="admin-field"><span>العنوان بالعربية</span><input required value={feature.titleAr} onChange={(event) => updateFeature(index, 'titleAr', event.target.value)} /></label>
             <label className="admin-field"><span>הכותרת בעברית</span><input required dir="rtl" value={feature.titleHe} onChange={(event) => updateFeature(index, 'titleHe', event.target.value)} /></label>

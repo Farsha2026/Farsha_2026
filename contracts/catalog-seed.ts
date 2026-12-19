@@ -197,6 +197,7 @@ export type CustomColor = {
 
 export type FeatureSetting = {
   image: string
+  visible: boolean
   titleAr: string
   titleHe: string
   textAr: string
@@ -209,6 +210,7 @@ export type FeatureSetting = {
 export const DEFAULT_FEATURES: FeatureSetting[] = [
   {
     image: '/images/hero-interior.webp',
+    visible: true,
     titleAr: 'زوروا معرض فرشة',
     titleHe: 'בואו לבקר באולם התצוגה של פרשה',
     textAr: 'تفضل بزيارتنا وشاهد القطع عن قرب، وخامات وألوان تلمسها بيدك قبل أن تختار.',
@@ -219,6 +221,7 @@ export const DEFAULT_FEATURES: FeatureSetting[] = [
   },
   {
     image: '/images/hero-living.webp',
+    visible: true,
     titleAr: 'شحن وتركيب لكافة أنحاء البلاد',
     titleHe: 'משלוח והרכבה לכל רחבי הארץ',
     textAr: 'نوصل طلبك حتى باب البيت، مع تركيب احترافي.',
@@ -229,6 +232,7 @@ export const DEFAULT_FEATURES: FeatureSetting[] = [
   },
   {
     image: '/images/fabric-boucle.webp',
+    visible: true,
     titleAr: 'تفصيل حسب ذوقك ومساحتك',
     titleHe: 'התאמה אישית לטעם ולחלל שלכם',
     textAr: 'اختر الخامة واللون والمقاس، وننفّذ القطعة كما تخيّلتها تمامًا.',

@@ -77,13 +77,15 @@ export default function Home() {
     cta: i18n.resolvedLanguage === 'he' ? hero.ctaHe : hero.ctaAr,
     link: hero.link,
   }))
-  const features = settings.features.map((item) => ({
+  const features = settings.features.filter((item) => item.visible).map((item) => ({
     image: item.image,
     title: isHebrew ? item.titleHe : item.titleAr,
     text: isHebrew ? item.textHe : item.textAr,
     cta: isHebrew ? item.ctaHe : item.ctaAr,
     link: item.link,
   }))
+  const activeFeatureIndex = Math.min(feature, Math.max(features.length - 1, 0))
+  const currentFeature = features[activeFeatureIndex]
   const filtered = (tab === 'all' ? products : products.filter((product) => product.categoryId === tab)).slice(0, tab === 'all' ? 8 : 12)
   const saleSection = settings.saleSection
   const saleProducts = saleSection?.visible ? (saleSection.productIds || []).map((id) => products.find((product) => product.id === id)).filter((product): product is typeof products[number] => Boolean(product)) : []
@@ -385,22 +387,24 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="feature-slider" data-reveal style={{ backgroundImage: `url(${features[feature].image})` }} aria-label={t('عن فرشة وخدماتنا')} onTouchStart={(event) => { featureTouch.current = event.touches[0].clientX }} onTouchEnd={(event) => {
+    {currentFeature && <section className="feature-slider" data-reveal style={{ backgroundImage: `url(${currentFeature.image})` }} aria-label={t('عن فرشة وخدماتنا')} onTouchStart={(event) => { featureTouch.current = event.touches[0].clientX }} onTouchEnd={(event) => {
       if (featureTouch.current === null) return
       const distance = event.changedTouches[0].clientX - featureTouch.current
       if (Math.abs(distance) > 45) setFeature((current) => distance < 0 ? (current + 1) % features.length : (current - 1 + features.length) % features.length)
       featureTouch.current = null
     }}>
       <div className="feature-overlay" />
-      <div className="feature-content" key={feature}>
-        <h2>{features[feature].title}</h2>
-        <p>{features[feature].text}</p>
-        <Link to={features[feature].link}>{features[feature].cta} <ArrowLeft size={18} /></Link>
+      <div className="feature-content" key={activeFeatureIndex}>
+        <h2>{currentFeature.title}</h2>
+        <p>{currentFeature.text}</p>
+        <Link to={currentFeature.link}>{currentFeature.cta} <ArrowLeft size={18} /></Link>
       </div>
-      <div className="feature-dots">{features.map((_, index) => <button key={index} className={feature === index ? 'active' : ''} onClick={() => setFeature(index)} aria-label={t('عرض التفصيل {{number}}', { number: index + 1 })} />)}</div>
-      <button className="feature-arrow next" onClick={() => setFeature((feature + 1) % features.length)} aria-label={t('التالي')}><ChevronRight size={24} /></button>
-      <button className="feature-arrow prev" onClick={() => setFeature((feature - 1 + features.length) % features.length)} aria-label={t('السابق')}><ChevronLeft size={24} /></button>
-    </section>
+      {features.length > 1 && <>
+        <div className="feature-dots">{features.map((_, index) => <button key={index} className={activeFeatureIndex === index ? 'active' : ''} onClick={() => setFeature(index)} aria-label={t('عرض التفصيل {{number}}', { number: index + 1 })} />)}</div>
+        <button className="feature-arrow next" onClick={() => setFeature((activeFeatureIndex + 1) % features.length)} aria-label={t('التالي')}><ChevronRight size={24} /></button>
+        <button className="feature-arrow prev" onClick={() => setFeature((activeFeatureIndex - 1 + features.length) % features.length)} aria-label={t('السابق')}><ChevronLeft size={24} /></button>
+      </>}
+    </section>}
 
     <section className="double-banners container-wide" data-reveal aria-label={t('خدمات فرشة')}>
       <Link to="/category/master" className="fixed-banner">

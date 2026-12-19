@@ -94,6 +94,7 @@ export const settingsInput = z.object({
   })).min(2).max(6),
   features: z.array(z.object({
     image: z.string().trim().min(1).max(1000),
+    visible: z.boolean().default(true),
     titleAr: z.string().trim().min(1).max(255),
     titleHe: z.string().trim().min(1).max(255),
     textAr: z.string().trim().min(1).max(1000),
