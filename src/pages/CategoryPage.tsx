@@ -41,6 +41,8 @@ export default function CategoryPage() {
   }
   const clearFilters = () => setSearchParams(new URLSearchParams(), { replace: true })
   const hasActiveFilters = Boolean(query || minPrice !== null || maxPrice !== null || color || size || availability !== 'all')
+  const activeFilterCount = [Boolean(query), minPrice !== null || maxPrice !== null, Boolean(color), Boolean(size), availability !== 'all'].filter(Boolean).length
+  const [filtersOpen, setFiltersOpen] = useState(hasActiveFilters)
 
   const categoryProducts = useMemo(() => id === 'all' ? products : products.filter((product) => product.categoryId === id), [id, products])
   const maxCatalogPrice = useMemo(() => categoryProducts.reduce((max, product) => Math.max(max, product.price), 0), [categoryProducts])
@@ -90,14 +92,17 @@ export default function CategoryPage() {
     <nav className="breadcrumbs" aria-label={t('مسار الصفحة')}><Link to="/">{t('الرئيسية')}</Link><ChevronLeft size={14} /><span>{t(title)}</span></nav>
     <div className="category-toolbar">
       <div><h1>{t(title)}</h1>{description && <p>{t(description)}</p>}</div>
-      <label className="sort-field"><span>{t('ترتيب حسب')}</span><select value={sort} onChange={(event) => updateFilter('sort', event.target.value === 'featured' ? '' : event.target.value)} aria-label={t('ترتيب المنتجات')}><option value="featured">{t('مقترحاتنا')}</option><option value="price-low">{t('السعر: من الأقل')}</option><option value="price-high">{t('السعر: من الأعلى')}</option><option value="rating">{t('الأعلى تقييماً')}</option></select><ChevronDown size={16} /></label>
+      <div className="category-actions">
+        <button type="button" className={`catalog-filter-toggle ${filtersOpen ? 'active' : ''}`} onClick={() => setFiltersOpen((current) => !current)} aria-expanded={filtersOpen} aria-controls="catalog-filters"><SlidersHorizontal size={17} /><span>{t('تصفية')}</span>{activeFilterCount > 0 && <b>{formatNumber(activeFilterCount)}</b>}</button>
+        <label className="sort-field"><span>{t('ترتيب حسب')}</span><select value={sort} onChange={(event) => updateFilter('sort', event.target.value === 'featured' ? '' : event.target.value)} aria-label={t('ترتيب المنتجات')}><option value="featured">{t('مقترحاتنا')}</option><option value="price-low">{t('السعر: من الأقل')}</option><option value="price-high">{t('السعر: من الأعلى')}</option><option value="rating">{t('الأعلى تقييماً')}</option></select><ChevronDown size={16} /></label>
+      </div>
     </div>
     <div className="category-subnav" aria-label={t('أقسام المتجر')}>
       <Link className={id === 'all' ? 'active' : ''} to="/category/all">{t('الكل')}</Link>
       {categories.map((item) => <Link className={id === item.id ? 'active' : ''} key={item.id} to={`/category/${item.id}`}>{t(item.name)}</Link>)}
     </div>
 
-    <section className="catalog-filters" aria-label={t('فلاتر المنتجات')}>
+    {filtersOpen && <section className="catalog-filters" id="catalog-filters" aria-label={t('فلاتر المنتجات')}>
       <div className="catalog-filters-heading">
         <div><SlidersHorizontal size={18} /><strong>{t('البحث والفلاتر')}</strong></div>
         {hasActiveFilters && <button type="button" onClick={clearFilters}><X size={16} />{t('مسح الفلاتر')}</button>}
@@ -109,7 +114,7 @@ export default function CategoryPage() {
         <label className="catalog-filter-field"><span>{t('المقاس')}</span><select value={size} onChange={(event) => updateFilter('size', event.target.value)} aria-label={t('فلترة حسب المقاس')}><option value="">{t('كل المقاسات')}</option>{sizeOptions.map((item) => <option value={item} key={item}>{t(item)}</option>)}</select></label>
         <label className="catalog-filter-field"><span>{t('التوفر')}</span><select value={availability} onChange={(event) => updateFilter('availability', event.target.value === 'all' ? '' : event.target.value)} aria-label={t('فلترة حسب التوفر')}><option value="all">{t('الكل')}</option><option value="available">{t('متوفر')}</option><option value="out">{t('نفذ المخزون')}</option></select></label>
       </div>
-    </section>
+    </section>}
 
     <div className="catalog-meta"><span>{t('{{count}} منتجات', { count: formatNumber(visible.length) })}</span><span>{hasActiveFilters ? t('نتائج مطابقة للفلاتر المختارة') : t('خامات ومقاسات قابلة للتخصيص')}</span></div>
     {visible.length ? <>

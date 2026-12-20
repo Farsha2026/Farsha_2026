@@ -66,7 +66,6 @@ function Intro() {
   }, [])
 
   const completeIntro = () => {
-    try { window.sessionStorage.setItem('farsha-intro-seen', '1') } catch { /* Session storage may be unavailable. */ }
     document.body.style.overflow = ''
     window.dispatchEvent(new Event('farsha:intro-complete'))
     setPhase('done')
@@ -208,10 +207,6 @@ export default function App() {
   const { i18n } = useTranslation()
   const { pathname } = useLocation()
   const systemPage = pathname.startsWith('/admin') || pathname === '/login'
-  const [showIntro] = useState(() => {
-    if (pathname !== '/') return false
-    try { return window.sessionStorage.getItem('farsha-intro-seen') !== '1' } catch { return true }
-  })
 
   useEffect(() => {
     const language = i18n.resolvedLanguage === 'he' ? 'he' : 'ar'
@@ -240,7 +235,7 @@ export default function App() {
   }, [i18n.resolvedLanguage, pathname])
 
   return <CatalogProvider><StoreProvider>
-    {!systemPage && showIntro && <Intro />}
+    {!systemPage && pathname === '/' && <Intro />}
     {!systemPage && <SeoManager />}
     <ScrollManager />
     <ScrollRevealManager />

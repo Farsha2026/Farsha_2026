@@ -1,25 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, Heart, Minus, Plus, Search, ShoppingBag, Trash2, X } from 'lucide-react'
+import { useEffect } from 'react'
+import { ArrowLeft, Heart, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { formatNumber, formatPrice, formatStorePrice, getProductUnitPrice, whatsappLink } from '../data'
 import { useStore } from '../store'
 import { useCatalog } from '../catalog'
-import { searchProducts } from '../search'
 import { trpc } from '../providers/trpc'
 import { InstagramIcon, WhatsAppIcon } from './BrandIcons'
 
 export default function Overlays() {
   const store = useStore()
-  const { menuOpen, searchOpen, cartOpen, favoritesOpen, setMenuOpen, setSearchOpen, setCartOpen, setFavoritesOpen } = store
-  const [query, setQuery] = useState('')
+  const { menuOpen, cartOpen, favoritesOpen, setMenuOpen, setCartOpen, setFavoritesOpen } = store
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
   const { categories, products, settings } = useCatalog()
   const getProduct = (id?: string) => products.find((product) => product.id === id)
   const createOrder = trpc.catalog.createOrder.useMutation()
-  const anyOpen = menuOpen || searchOpen || cartOpen || favoritesOpen
-  const closeAll = () => { setMenuOpen(false); setSearchOpen(false); setCartOpen(false); setFavoritesOpen(false) }
+  const anyOpen = menuOpen || cartOpen || favoritesOpen
+  const closeAll = () => { setMenuOpen(false); setCartOpen(false); setFavoritesOpen(false) }
 
   useEffect(() => {
     if (!anyOpen) return
@@ -28,12 +26,7 @@ export default function Overlays() {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') closeAll() }
     document.addEventListener('keydown', onKey)
     return () => { document.body.style.overflow = ''; clearTimeout(timer); document.removeEventListener('keydown', onKey) }
-  }, [anyOpen, searchOpen])
-
-  useEffect(() => { if (!searchOpen) setQuery('') }, [searchOpen])
-
-  const rankedResults = useMemo(() => query.trim() ? searchProducts(products, query) : [], [query, products])
-  const results = query.trim() ? rankedResults.slice(0, 8) : products.slice(0, 4)
+  }, [anyOpen])
 
   const cartDetails = store.cart.map((item) => ({ ...item, product: getProduct(item.productId) })).filter((item) => item.product)
   const total = cartDetails.reduce((sum, item) => sum + (item.product ? getProductUnitPrice(item.product, item.size) : 0) * item.qty, 0)
@@ -54,9 +47,6 @@ export default function Overlays() {
           <button className="icon-button" onClick={closeAll} aria-label={t('إغلاق القائمة')} data-autofocus><X size={23} /></button>
         </div>
         <nav className="drawer-nav">
-          <button className="drawer-search" onClick={() => { setMenuOpen(false); setSearchOpen(true) }}>
-            <span><Search size={20} strokeWidth={1.5} />{t('البحث في المنتجات')}</span><ArrowLeft size={17} />
-          </button>
           <Link to="/" onClick={closeAll}>{t('الرئيسية')} <ArrowLeft size={17} /></Link>
           <Link to="/category/all" onClick={closeAll}>{t('جميع المنتجات')} <ArrowLeft size={17} /></Link>
           <Link to="/design" onClick={closeAll}>{t('تصميم حسب ذوقك')} <ArrowLeft size={17} /></Link>
@@ -73,30 +63,6 @@ export default function Overlays() {
           <a href={settings.contact.instagram} target="_blank" rel="noreferrer"><InstagramIcon size={19} />{t('إنستغرام')}</a>
         </div>
       </aside>
-    </div>}
-
-    {searchOpen && <div className="overlay-backdrop search-backdrop" onClick={closeAll}>
-      <section className="overlay-panel search-panel" role="dialog" aria-modal="true" aria-label={t('البحث في المنتجات')} onClick={(event) => event.stopPropagation()}>
-        <div className="search-top container-wide">
-          <div className="search-field">
-            <Search size={23} strokeWidth={1.5} />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && results[0]) goToProduct(results[0].id) }} placeholder={t('ابحث عن أريكة، غرفة نوم، خزانة…')} aria-label={t('عبارة البحث')} data-autofocus />
-            {query && <button className="clear-search" onClick={() => setQuery('')} aria-label={t('مسح البحث')}><X size={18} /></button>}
-          </div>
-          <button className="search-close" onClick={closeAll}>{t('إغلاق')}</button>
-        </div>
-        <div className="search-results container-wide">
-          <p className="search-caption">{query ? t('نتائج البحث ({{count}})', { count: formatNumber(rankedResults.length) }) : t('مقترحات من فرشة')}</p>
-          {results.length ? <>
-            <div className="search-grid">{results.map((product) => <button key={product.id} className="search-result" onClick={() => goToProduct(product.id)}>
-              <img src={product.image} alt="" loading="lazy" />
-              <span><small>{t(product.category)}</small><strong>{t(product.name)}</strong><b>{formatStorePrice(product.price)}</b></span>
-              <ArrowLeft size={18} />
-            </button>)}</div>
-            {query && rankedResults.length > results.length && <button className="search-all-results" onClick={() => { closeAll(); navigate(`/category/all?q=${encodeURIComponent(query.trim())}`) }}>{t('عرض كل النتائج ({{count}})', { count: formatNumber(rankedResults.length) })} <ArrowLeft size={17} /></button>}
-          </> : <div className="empty-search"><Search size={30} /><h3>{t('لم نجد نتيجة مطابقة')}</h3><p>{t('جرّب كلمة أبسط مثل «كنب» أو «غرف نوم».')}</p></div>}
-        </div>
-      </section>
     </div>}
 
     {cartOpen && <div className="overlay-backdrop" onClick={closeAll}>
