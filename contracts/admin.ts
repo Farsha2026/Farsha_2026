@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 const optionalText = z.string().max(5000).optional().nullable()
-const idSchema = z.string().trim().regex(/^[a-z0-9][a-z0-9-]*$/).max(64).optional()
+const idSchema = z.string().trim().regex(/^[A-Za-z0-9][A-Za-z0-9-]*$/).max(64).optional()
 
 export const productInput = z.object({
   id: idSchema,
