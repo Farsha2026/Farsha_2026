@@ -1,33 +1,78 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronLeft } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { ChevronDown, ChevronLeft, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import ProductCard from '../components/ProductCard'
 import { formatNumber } from '../data'
 import { useCatalog } from '../catalog'
+import { rankProduct } from '../search'
 
 const PAGE_SIZE = 24
 
+const numberParam = (value: string | null) => {
+  const parsed = Number(value)
+  return value !== null && value !== '' && Number.isFinite(parsed) && parsed >= 0 ? parsed : null
+}
+
 export default function CategoryPage() {
   const { id = 'all' } = useParams()
-  const [sort, setSort] = useState('featured')
+  const [searchParams, setSearchParams] = useSearchParams()
   const [shown, setShown] = useState(PAGE_SIZE)
   const sentinelRef = useRef<HTMLDivElement>(null)
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { categories, products } = useCatalog()
   const category = categories.find((item) => item.id === id)
   const title = id === 'all' ? 'جميع المنتجات' : category?.name || 'المنتجات'
   const description = id === 'all' ? 'مجموعة فرشة المختارة، من الجلسات إلى غرف النوم والتفاصيل التي تكملها.' : category?.description
 
+  const query = searchParams.get('q')?.trim() || ''
+  const minPrice = numberParam(searchParams.get('minPrice'))
+  const maxPrice = numberParam(searchParams.get('maxPrice'))
+  const color = searchParams.get('color') || ''
+  const size = searchParams.get('size') || ''
+  const availability = searchParams.get('availability') || 'all'
+  const sort = searchParams.get('sort') || 'featured'
+
+  const updateFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(window.location.search)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setSearchParams(next, { replace: true })
+  }
+  const clearFilters = () => setSearchParams(new URLSearchParams(), { replace: true })
+  const hasActiveFilters = Boolean(query || minPrice !== null || maxPrice !== null || color || size || availability !== 'all')
+
+  const categoryProducts = useMemo(() => id === 'all' ? products : products.filter((product) => product.categoryId === id), [id, products])
+  const maxCatalogPrice = useMemo(() => categoryProducts.reduce((max, product) => Math.max(max, product.price), 0), [categoryProducts])
+  const colorOptions = useMemo(() => {
+    const options = new Map<string, { name: string; value: string }>()
+    categoryProducts.forEach((product) => product.colors.forEach((item) => { if (!options.has(item.value)) options.set(item.value, item) }))
+    return [...options.values()].sort((a, b) => t(a.name).localeCompare(t(b.name), i18n.resolvedLanguage))
+  }, [categoryProducts, i18n.resolvedLanguage, t])
+  const sizeOptions = useMemo(() => [...new Set(categoryProducts.flatMap((product) => product.sizes))].sort((a, b) => t(a).localeCompare(t(b), i18n.resolvedLanguage)), [categoryProducts, i18n.resolvedLanguage, t])
+
   const visible = useMemo(() => {
-    const filtered = id === 'all' ? [...products] : products.filter((product) => product.categoryId === id)
+    const ranked = categoryProducts
+      .map((product, index) => ({ product, index, score: rankProduct(product, query) }))
+      .filter(({ product, score }) => {
+        if (score < 0) return false
+        if (color && !product.colors.some((item) => item.value === color)) return false
+        if (size && !product.sizes.includes(size)) return false
+        if (availability === 'available' && product.outOfStock) return false
+        if (availability === 'out' && !product.outOfStock) return false
+        if (minPrice !== null && product.price < minPrice) return false
+        if (maxPrice !== null && (product.price === 0 || product.price > maxPrice)) return false
+        return true
+      })
+    if (query) ranked.sort((a, b) => a.score - b.score || a.index - b.index)
+    const filtered = ranked.map(({ product }) => product)
     if (sort === 'price-low') filtered.sort((a, b) => a.price - b.price)
     if (sort === 'price-high') filtered.sort((a, b) => b.price - a.price)
     if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating)
     return filtered
-  }, [id, sort, products])
+  }, [availability, categoryProducts, color, maxPrice, minPrice, query, size, sort])
 
-  useEffect(() => { setShown(PAGE_SIZE) }, [id, sort])
+  useEffect(() => { setShown(PAGE_SIZE) }, [id, searchParams])
 
   useEffect(() => {
     const sentinel = sentinelRef.current
@@ -45,16 +90,31 @@ export default function CategoryPage() {
     <nav className="breadcrumbs" aria-label={t('مسار الصفحة')}><Link to="/">{t('الرئيسية')}</Link><ChevronLeft size={14} /><span>{t(title)}</span></nav>
     <div className="category-toolbar">
       <div><h1>{t(title)}</h1>{description && <p>{t(description)}</p>}</div>
-      <label className="sort-field"><span>{t('ترتيب حسب')}</span><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label={t('ترتيب المنتجات')}><option value="featured">{t('مقترحاتنا')}</option><option value="price-low">{t('السعر: من الأقل')}</option><option value="price-high">{t('السعر: من الأعلى')}</option><option value="rating">{t('الأعلى تقييماً')}</option></select><ChevronDown size={16} /></label>
+      <label className="sort-field"><span>{t('ترتيب حسب')}</span><select value={sort} onChange={(event) => updateFilter('sort', event.target.value === 'featured' ? '' : event.target.value)} aria-label={t('ترتيب المنتجات')}><option value="featured">{t('مقترحاتنا')}</option><option value="price-low">{t('السعر: من الأقل')}</option><option value="price-high">{t('السعر: من الأعلى')}</option><option value="rating">{t('الأعلى تقييماً')}</option></select><ChevronDown size={16} /></label>
     </div>
     <div className="category-subnav" aria-label={t('أقسام المتجر')}>
       <Link className={id === 'all' ? 'active' : ''} to="/category/all">{t('الكل')}</Link>
       {categories.map((item) => <Link className={id === item.id ? 'active' : ''} key={item.id} to={`/category/${item.id}`}>{t(item.name)}</Link>)}
     </div>
-    <div className="catalog-meta"><span>{t('{{count}} منتجات', { count: formatNumber(visible.length) })}</span><span>{t('خامات ومقاسات قابلة للتخصيص')}</span></div>
+
+    <section className="catalog-filters" aria-label={t('فلاتر المنتجات')}>
+      <div className="catalog-filters-heading">
+        <div><SlidersHorizontal size={18} /><strong>{t('البحث والفلاتر')}</strong></div>
+        {hasActiveFilters && <button type="button" onClick={clearFilters}><X size={16} />{t('مسح الفلاتر')}</button>}
+      </div>
+      <div className="catalog-filter-grid">
+        <label className="catalog-filter-field catalog-filter-search"><span>{t('بحث في المنتجات')}</span><div><Search size={17} /><input value={query} onChange={(event) => updateFilter('q', event.target.value)} placeholder={t('ابحث بالاسم أو القسم أو رمز المنتج…')} aria-label={t('بحث في المنتجات')} /></div></label>
+        <label className="catalog-filter-field catalog-filter-price"><span>{t('السعر')}</span><div><input type="number" min="0" inputMode="numeric" value={minPrice ?? ''} onChange={(event) => updateFilter('minPrice', event.target.value)} placeholder={t('من')} aria-label={t('السعر الأدنى')} /><input type="number" min="0" inputMode="numeric" value={maxPrice ?? ''} onChange={(event) => updateFilter('maxPrice', event.target.value)} placeholder={maxCatalogPrice ? formatNumber(maxCatalogPrice) : t('إلى')} aria-label={t('السعر الأعلى')} /></div></label>
+        <label className="catalog-filter-field"><span>{t('اللون')}</span><select value={color} onChange={(event) => updateFilter('color', event.target.value)} aria-label={t('فلترة حسب اللون')}><option value="">{t('كل الألوان')}</option>{colorOptions.map((item) => <option value={item.value} key={item.value}>{t(item.name)}</option>)}</select></label>
+        <label className="catalog-filter-field"><span>{t('المقاس')}</span><select value={size} onChange={(event) => updateFilter('size', event.target.value)} aria-label={t('فلترة حسب المقاس')}><option value="">{t('كل المقاسات')}</option>{sizeOptions.map((item) => <option value={item} key={item}>{t(item)}</option>)}</select></label>
+        <label className="catalog-filter-field"><span>{t('التوفر')}</span><select value={availability} onChange={(event) => updateFilter('availability', event.target.value === 'all' ? '' : event.target.value)} aria-label={t('فلترة حسب التوفر')}><option value="all">{t('الكل')}</option><option value="available">{t('متوفر')}</option><option value="out">{t('نفذ المخزون')}</option></select></label>
+      </div>
+    </section>
+
+    <div className="catalog-meta"><span>{t('{{count}} منتجات', { count: formatNumber(visible.length) })}</span><span>{hasActiveFilters ? t('نتائج مطابقة للفلاتر المختارة') : t('خامات ومقاسات قابلة للتخصيص')}</span></div>
     {visible.length ? <>
       <div className="products-grid catalog-grid">{displayed.map((product) => <ProductCard key={product.id} product={product} showAddButton={false} />)}</div>
       {shown < visible.length && <div className="catalog-sentinel" ref={sentinelRef} aria-hidden="true" />}
-    </> : <div className="empty-catalog"><h2>{t('هذا القسم قيد التجهيز')}</h2><p>{t('اكتشف بقية مجموعات فرشة المتاحة الآن.')}</p><Link className="primary-button" to="/category/all">{t('عرض جميع المنتجات')}</Link></div>}
+    </> : hasActiveFilters ? <div className="empty-catalog"><h2>{t('لا توجد نتائج مطابقة')}</h2><p>{t('جرّب تغيير البحث أو إزالة بعض الفلاتر.')}</p><button className="primary-button" onClick={clearFilters}>{t('مسح الفلاتر')}</button></div> : <div className="empty-catalog"><h2>{t('هذا القسم قيد التجهيز')}</h2><p>{t('اكتشف بقية مجموعات فرشة المتاحة الآن.')}</p><Link className="primary-button" to="/category/all">{t('عرض جميع المنتجات')}</Link></div>}
   </main>
 }

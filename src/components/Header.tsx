@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Heart, Menu } from 'lucide-react'
+import { Heart, Menu, Search } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '../store'
@@ -8,7 +8,7 @@ import { useLanguageSwitch } from '../lang-router'
 export default function Header() {
   const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
-  const { favorites, setMenuOpen, setFavoritesOpen } = useStore()
+  const { favorites, setMenuOpen, setFavoritesOpen, setSearchOpen } = useStore()
   const { t, i18n } = useTranslation()
   const switchLanguage = useLanguageSwitch()
   const overHero = pathname === '/' && !scrolled
@@ -37,6 +37,9 @@ export default function Header() {
       </Link>
 
       <div className="header-side header-end">
+        <button className="header-action search-trigger" onClick={() => setSearchOpen(true)} aria-label={t('فتح البحث')} title={t('فتح البحث')}>
+          <Search size={22} strokeWidth={1.5} />
+        </button>
         <button className="header-action desktop-account" onClick={() => setFavoritesOpen(true)} aria-label={t('فتح المفضلة')}>
           <Heart size={22} strokeWidth={1.5} />
           {favorites.length > 0 && <span className="header-dot" />}

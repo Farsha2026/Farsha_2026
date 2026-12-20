@@ -66,6 +66,7 @@ function Intro() {
   }, [])
 
   const completeIntro = () => {
+    try { window.sessionStorage.setItem('farsha-intro-seen', '1') } catch { /* Session storage may be unavailable. */ }
     document.body.style.overflow = ''
     window.dispatchEvent(new Event('farsha:intro-complete'))
     setPhase('done')
@@ -144,17 +145,78 @@ function StorefrontCart() {
   </button>
 }
 
-export default function App() {
+const seoText = (value: string, maxLength = 165) => {
+  const clean = value.replace(/\s+/g, ' ').trim()
+  if (clean.length <= maxLength) return clean
+  return `${clean.slice(0, maxLength).replace(/\s+\S*$/, '')}…`
+}
+
+function SeoManager() {
+  const { categories, products } = useCatalog()
+  const { pathname } = useLocation()
   const { t, i18n } = useTranslation()
+
+  useEffect(() => {
+    const brand = t('فرشة للأثاث')
+    let title = `${brand} | Farsha Furniture`
+    let description = t('فرشة للأثاث — غرف نوم، كنب، خزائن وتفصيل حسب المساحة والذوق.')
+    const productMatch = pathname.match(/^\/product\/([^/]+)/)
+    const categoryMatch = pathname.match(/^\/category\/([^/]+)/)
+
+    if (productMatch) {
+      const product = products.find((item) => item.id === decodeURIComponent(productMatch[1]))
+      if (product) {
+        title = `${t(product.name)} | ${t(product.category)} | ${brand}`
+        description = t(product.description)
+      }
+    } else if (categoryMatch) {
+      const categoryId = decodeURIComponent(categoryMatch[1])
+      const category = categories.find((item) => item.id === categoryId)
+      title = `${categoryId === 'all' ? t('جميع المنتجات') : category ? t(category.name) : t('المنتجات')} | ${brand}`
+      description = categoryId === 'all' ? t('مجموعة فرشة المختارة، من الجلسات إلى غرف النوم والتفاصيل التي تكملها.') : category ? t(category.description) : description
+    } else if (pathname === '/design') {
+      title = `${t('تصميم حسب ذوقك')} | ${brand}`
+      description = t('أدخل مقاسات غرفتك، رتّب القطع داخل مخطط تفاعلي، وأرسل لنا احتياجك لنراجع معك التفاصيل والخامات.')
+    } else if (pathname === '/about') {
+      title = `${t('من نحن')} | ${brand}`
+      description = t('فرشة هي طريقة أكثر هدوءاً ووضوحاً لاختيار الأثاث: تصميم جميل، خامات مفهومة، ومقاسات تراعي بيتك الحقيقي.')
+    } else if (pathname !== '/') {
+      title = `${t('هذه الصفحة غير موجودة')} | ${brand}`
+      description = t('ربما تغيّر الرابط، لكن مجموعة فرشة ما زالت بانتظارك.')
+    }
+
+    const metaDescription = seoText(description)
+    document.title = title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', metaDescription)
+    const setOpenGraph = (property: string, content: string) => {
+      let meta = document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`)
+      if (!meta) {
+        meta = document.createElement('meta')
+        meta.setAttribute('property', property)
+        document.head.appendChild(meta)
+      }
+      meta.content = content
+    }
+    setOpenGraph('og:title', title)
+    setOpenGraph('og:description', metaDescription)
+  }, [categories, i18n.resolvedLanguage, pathname, products, t])
+
+  return null
+}
+
+export default function App() {
+  const { i18n } = useTranslation()
   const { pathname } = useLocation()
   const systemPage = pathname.startsWith('/admin') || pathname === '/login'
+  const [showIntro] = useState(() => {
+    if (pathname !== '/') return false
+    try { return window.sessionStorage.getItem('farsha-intro-seen') !== '1' } catch { return true }
+  })
 
   useEffect(() => {
     const language = i18n.resolvedLanguage === 'he' ? 'he' : 'ar'
     document.documentElement.lang = language
     document.documentElement.dir = 'rtl'
-    document.title = t('فرشة للأثاث | Farsha Furniture')
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t('فرشة للأثاث — غرف نوم، كنب، خزائن وتفصيل حسب المساحة والذوق.'))
 
     const origin = window.location.origin
     const hebrewUrl = `${origin}${pathname}`
@@ -175,10 +237,11 @@ export default function App() {
     setLink('alternate', hebrewUrl, 'he')
     setLink('alternate', arabicUrl, 'ar')
     setLink('alternate', hebrewUrl, 'x-default')
-  }, [i18n.resolvedLanguage, t, pathname])
+  }, [i18n.resolvedLanguage, pathname])
 
   return <CatalogProvider><StoreProvider>
-    {!systemPage && <Intro />}
+    {!systemPage && showIntro && <Intro />}
+    {!systemPage && <SeoManager />}
     <ScrollManager />
     <ScrollRevealManager />
     <AnalyticsTracker />

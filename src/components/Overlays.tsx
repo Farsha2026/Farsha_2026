@@ -5,16 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { formatNumber, formatPrice, formatStorePrice, getProductUnitPrice, whatsappLink } from '../data'
 import { useStore } from '../store'
 import { useCatalog } from '../catalog'
+import { searchProducts } from '../search'
 import { trpc } from '../providers/trpc'
 import { InstagramIcon, WhatsAppIcon } from './BrandIcons'
-
-const hebrewSearchKeywords: Record<string, string> = {
-  sofas: 'ספה ספות כיסא כיסאות סלון',
-  master: 'חדר שינה מיטה מיטות שידה',
-  single: 'חדר שינה יחיד מיטה מיטות',
-  wardrobes: 'ארון ארונות בגדים אחסון',
-  tables: 'שולחן שולחנות אוכל סלון',
-}
 
 export default function Overlays() {
   const store = useStore()
@@ -39,11 +32,8 @@ export default function Overlays() {
 
   useEffect(() => { if (!searchOpen) setQuery('') }, [searchOpen])
 
-  const results = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-    if (!normalized) return products.slice(0, 4)
-    return products.filter((product) => `${product.name} ${product.category} ${product.materials} ${t(product.name)} ${t(product.category)} ${t(product.materials)} ${hebrewSearchKeywords[product.categoryId] || ''}`.toLowerCase().includes(normalized))
-  }, [query, products, i18n.resolvedLanguage, t])
+  const rankedResults = useMemo(() => query.trim() ? searchProducts(products, query) : [], [query, products])
+  const results = query.trim() ? rankedResults.slice(0, 8) : products.slice(0, 4)
 
   const cartDetails = store.cart.map((item) => ({ ...item, product: getProduct(item.productId) })).filter((item) => item.product)
   const total = cartDetails.reduce((sum, item) => sum + (item.product ? getProductUnitPrice(item.product, item.size) : 0) * item.qty, 0)
@@ -96,12 +86,15 @@ export default function Overlays() {
           <button className="search-close" onClick={closeAll}>{t('إغلاق')}</button>
         </div>
         <div className="search-results container-wide">
-          <p className="search-caption">{query ? t('نتائج البحث ({{count}})', { count: formatNumber(results.length) }) : t('مقترحات من فرشة')}</p>
-          {results.length ? <div className="search-grid">{results.map((product) => <button key={product.id} className="search-result" onClick={() => goToProduct(product.id)}>
-            <img src={product.image} alt="" />
-            <span><small>{t(product.category)}</small><strong>{t(product.name)}</strong><b>{formatStorePrice(product.price)}</b></span>
-            <ArrowLeft size={18} />
-          </button>)}</div> : <div className="empty-search"><Search size={30} /><h3>{t('لم نجد نتيجة مطابقة')}</h3><p>{t('جرّب كلمة أبسط مثل «كنب» أو «غرف نوم».')}</p></div>}
+          <p className="search-caption">{query ? t('نتائج البحث ({{count}})', { count: formatNumber(rankedResults.length) }) : t('مقترحات من فرشة')}</p>
+          {results.length ? <>
+            <div className="search-grid">{results.map((product) => <button key={product.id} className="search-result" onClick={() => goToProduct(product.id)}>
+              <img src={product.image} alt="" loading="lazy" />
+              <span><small>{t(product.category)}</small><strong>{t(product.name)}</strong><b>{formatStorePrice(product.price)}</b></span>
+              <ArrowLeft size={18} />
+            </button>)}</div>
+            {query && rankedResults.length > results.length && <button className="search-all-results" onClick={() => { closeAll(); navigate(`/category/all?q=${encodeURIComponent(query.trim())}`) }}>{t('عرض كل النتائج ({{count}})', { count: formatNumber(rankedResults.length) })} <ArrowLeft size={17} /></button>}
+          </> : <div className="empty-search"><Search size={30} /><h3>{t('لم نجد نتيجة مطابقة')}</h3><p>{t('جرّب كلمة أبسط مثل «كنب» أو «غرف نوم».')}</p></div>}
         </div>
       </section>
     </div>}
