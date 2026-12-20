@@ -320,8 +320,23 @@
 .category-subnav { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid oklch(0.325 0 90 / .15); scrollbar-width: none; }
 .category-subnav a { flex: 0 0 auto; min-height: 48px; padding: 10px 14px; display: flex; align-items: center; color: var(--color-muted); font-size: 13px; border-bottom: 2px solid transparent; }
 .category-subnav a.active { color: var(--p-charcoal); border-bottom-color: var(--p-taupe); }
-.catalog-meta { padding-top: 20px; display: flex; justify-content: space-between; gap: 12px; color: var(--color-muted); font-size: 12px; }
-.catalog-grid { padding-top: 16px; padding-bottom: 70px; }
+.catalog-meta { padding-top: 20px; display: flex; justify-content: space-between; gap: 12px; color: var(--color-muted); font-size: 12px; scroll-margin-top: 118px; }
+.catalog-grid { padding-top: 16px; padding-bottom: 32px; }
+.catalog-pagination { padding-bottom: 70px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.catalog-pagination-pages { display: flex; align-items: center; gap: 4px; }
+.catalog-pagination button { min-width: 44px; min-height: 44px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 4px; background: transparent; color: var(--p-charcoal); font-size: 13px; transition: background-color .2s, color .2s, border-color .2s; }
+.catalog-pagination button:hover:not(:disabled) { background: var(--p-bone); }
+.catalog-pagination button:disabled { opacity: .35; cursor: default; }
+.catalog-pagination-direction { border: 1px solid oklch(0.325 0 90 / .2) !important; }
+.catalog-pagination-page.active { background: var(--p-charcoal) !important; color: var(--p-ivory) !important; }
+.catalog-pagination-gap { min-width: 22px; color: var(--color-muted); text-align: center; }
+.catalog-pagination-compact { display: none; color: var(--color-muted); font-size: 13px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .catalog-pagination { width: 100%; justify-content: space-between; gap: 6px; }
+  .catalog-pagination-pages { display: none; }
+  .catalog-pagination-compact { display: inline-flex; align-items: center; min-height: 44px; }
+  .catalog-pagination-direction { padding-inline: 10px !important; }
+}
 .empty-catalog { padding: 70px 0 100px; text-align: center; }
 .empty-catalog h2 { margin: 0; font-size: 25px; }
 .empty-catalog p { color: var(--color-muted); }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, ChevronLeft, Search, SlidersHorizontal, X } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -17,8 +17,6 @@ const numberParam = (value: string | null) => {
 export default function CategoryPage() {
   const { id = 'all' } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [shown, setShown] = useState(PAGE_SIZE)
-  const sentinelRef = useRef<HTMLDivElement>(null)
   const { t, i18n } = useTranslation()
   const { categories, products } = useCatalog()
   const category = categories.find((item) => item.id === id)
@@ -36,7 +34,8 @@ export default function CategoryPage() {
     const next = new URLSearchParams(window.location.search)
     if (value) next.set(key, value)
     else next.delete(key)
-    setSearchParams(next, { replace: true })
+    if (key !== 'page') next.delete('page')
+    setSearchParams(next, { replace: key !== 'page' })
   }
   const clearFilters = () => setSearchParams(new URLSearchParams(), { replace: true })
   const hasActiveFilters = Boolean(query || minPrice !== null || maxPrice !== null || color || size)
@@ -86,19 +85,29 @@ export default function CategoryPage() {
     return filtered
   }, [categoryProducts, color, maxPrice, minPrice, query, size, sort])
 
-  useEffect(() => { setShown(PAGE_SIZE) }, [id, searchParams])
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current
-    if (!sentinel || shown >= visible.length) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setShown((current) => Math.min(current + PAGE_SIZE, visible.length))
-    }, { rootMargin: '500px 0px' })
-    observer.observe(sentinel)
-    return () => observer.disconnect()
-  }, [shown, visible.length])
-
-  const displayed = visible.slice(0, shown)
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
+  const parsedPage = Number(searchParams.get('page'))
+  const requestedPage = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1
+  const currentPage = Math.min(requestedPage, totalPages)
+  const displayed = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const pageNumbers = [...new Set([1, totalPages, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2]
+    .filter((page) => page >= 1 && page <= totalPages))].sort((a, b) => a - b)
+  const paginationItems: (number | string)[] = []
+  pageNumbers.forEach((page, index) => {
+    if (index > 0 && page - pageNumbers[index - 1] > 1) paginationItems.push(`gap-${page}`)
+    paginationItems.push(page)
+  })
+  const goToPage = (nextPage: number) => {
+    const destination = Math.min(Math.max(nextPage, 1), totalPages)
+    if (destination === currentPage) return
+    updateFilter('page', destination === 1 ? '' : String(destination))
+    window.setTimeout(() => {
+      document.querySelector('.catalog-meta')?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      })
+    }, 60)
+  }
 
   return <main className="internal-page category-page container-wide">
     <nav className="breadcrumbs" aria-label={t('مسار الصفحة')}><Link to="/">{t('الرئيسية')}</Link><ChevronLeft size={14} /><span>{t(title)}</span></nav>
@@ -132,7 +141,14 @@ export default function CategoryPage() {
     <div className="catalog-meta"><span>{t('{{count}} منتجات', { count: formatNumber(visible.length) })}</span><span>{hasActiveFilters ? t('نتائج مطابقة للفلاتر المختارة') : t('خامات ومقاسات قابلة للتخصيص')}</span></div>
     {visible.length ? <>
       <div className="products-grid catalog-grid">{displayed.map((product) => <ProductCard key={product.id} product={product} showAddButton={false} />)}</div>
-      {shown < visible.length && <div className="catalog-sentinel" ref={sentinelRef} aria-hidden="true" />}
+      {totalPages > 1 && <nav className="catalog-pagination" aria-label={t('ترقيم صفحات المنتجات')}>
+        <button type="button" className="catalog-pagination-direction" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1}>{t('السابق')}</button>
+        <div className="catalog-pagination-pages">{paginationItems.map((item) => typeof item === 'number'
+          ? <button type="button" key={item} className={`catalog-pagination-page ${currentPage === item ? 'active' : ''}`} onClick={() => goToPage(item)} aria-label={t('الصفحة {{page}}', { page: formatNumber(item) })} aria-current={currentPage === item ? 'page' : undefined}>{formatNumber(item)}</button>
+          : <span className="catalog-pagination-gap" key={item} aria-hidden="true">…</span>)}</div>
+        <span className="catalog-pagination-compact">{t('صفحة {{page}} من {{pages}}', { page: formatNumber(currentPage), pages: formatNumber(totalPages) })}</span>
+        <button type="button" className="catalog-pagination-direction" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages}>{t('التالي')}</button>
+      </nav>}
     </> : hasActiveFilters ? <div className="empty-catalog"><h2>{t('لا توجد نتائج مطابقة')}</h2><p>{t('جرّب تغيير البحث أو إزالة بعض الفلاتر.')}</p><button className="primary-button" onClick={clearFilters}>{t('مسح الفلاتر')}</button></div> : <div className="empty-catalog"><h2>{t('هذا القسم قيد التجهيز')}</h2><p>{t('اكتشف بقية مجموعات فرشة المتاحة الآن.')}</p><Link className="primary-button" to="/category/all">{t('عرض جميع المنتجات')}</Link></div>}
   </main>
 }
