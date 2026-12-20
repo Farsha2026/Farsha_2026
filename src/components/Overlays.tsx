@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { ArrowLeft, Heart, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowLeft, ChevronDown, Heart, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { formatNumber, formatPrice, formatStorePrice, getProductUnitPrice, whatsappLink } from '../data'
@@ -14,10 +14,13 @@ export default function Overlays() {
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
   const { categories, products, settings } = useCatalog()
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
   const getProduct = (id?: string) => products.find((product) => product.id === id)
   const createOrder = trpc.catalog.createOrder.useMutation()
   const anyOpen = menuOpen || cartOpen || favoritesOpen
   const closeAll = () => { setMenuOpen(false); setCartOpen(false); setFavoritesOpen(false) }
+
+  useEffect(() => { if (!menuOpen) setCategoriesOpen(false) }, [menuOpen])
 
   useEffect(() => {
     if (!anyOpen) return
@@ -47,15 +50,23 @@ export default function Overlays() {
           <button className="icon-button" onClick={closeAll} aria-label={t('إغلاق القائمة')} data-autofocus><X size={23} /></button>
         </div>
         <nav className="drawer-nav">
-          <Link to="/" onClick={closeAll}>{t('الرئيسية')} <ArrowLeft size={17} /></Link>
-          <Link to="/category/all" onClick={closeAll}>{t('جميع المنتجات')} <ArrowLeft size={17} /></Link>
-          <Link to="/design" onClick={closeAll}>{t('تصميم حسب ذوقك')} <ArrowLeft size={17} /></Link>
-          <div className="drawer-group">
-            <span>{t('تسوّق حسب القسم')}</span>
-            {categories.map((category) => <Link key={category.id} to={`/category/${category.id}`} onClick={closeAll}>{t(category.name)}<ArrowLeft size={16} /></Link>)}
+          <div className="drawer-primary-group">
+            <Link to="/" onClick={closeAll}>{t('الرئيسية')} <ArrowLeft size={17} /></Link>
+            <Link to="/category/all" onClick={closeAll}>{t('جميع المنتجات')} <ArrowLeft size={17} /></Link>
+            <Link to="/design" onClick={closeAll}>{t('تصميم حسب ذوقك')} <ArrowLeft size={17} /></Link>
           </div>
-          <Link to="/about" onClick={closeAll}>{t('من نحن')} <ArrowLeft size={17} /></Link>
-          <Link to="/" state={{ scrollTo: 'faq' }} onClick={closeAll}>{t('الأسئلة الشائعة')} <ArrowLeft size={17} /></Link>
+          <div className="drawer-group drawer-category-group">
+            <button type="button" className="drawer-group-toggle" onClick={() => setCategoriesOpen((current) => !current)} aria-expanded={categoriesOpen} aria-controls="drawer-category-links">
+              <span>{t('تسوّق حسب القسم')}</span><ChevronDown size={18} className={categoriesOpen ? 'open' : ''} />
+            </button>
+            {categoriesOpen && <div className="drawer-category-links" id="drawer-category-links">
+              {categories.map((category) => <Link key={category.id} to={`/category/${category.id}`} onClick={closeAll}>{t(category.name)}<ArrowLeft size={16} /></Link>)}
+            </div>}
+          </div>
+          <div className="drawer-secondary-group">
+            <Link to="/about" onClick={closeAll}>{t('من نحن')} <ArrowLeft size={17} /></Link>
+            <Link to="/" state={{ scrollTo: 'faq' }} onClick={closeAll}>{t('الأسئلة الشائعة')} <ArrowLeft size={17} /></Link>
+          </div>
         </nav>
         <div className="drawer-note"><span>{t('تفصيل حسب الطلب')}</span><span>{t('الطلب والتأكيد عبر واتساب')}</span></div>
         <div className="drawer-social">

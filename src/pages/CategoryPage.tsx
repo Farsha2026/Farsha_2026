@@ -3,7 +3,7 @@ import { ChevronDown, ChevronLeft, Search, SlidersHorizontal, X } from 'lucide-r
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import ProductCard from '../components/ProductCard'
-import { formatNumber } from '../data'
+import { formatNumber, formatPrice } from '../data'
 import { useCatalog } from '../catalog'
 import { rankProduct } from '../search'
 
@@ -30,7 +30,6 @@ export default function CategoryPage() {
   const maxPrice = numberParam(searchParams.get('maxPrice'))
   const color = searchParams.get('color') || ''
   const size = searchParams.get('size') || ''
-  const availability = searchParams.get('availability') || 'all'
   const sort = searchParams.get('sort') || 'featured'
 
   const updateFilter = (key: string, value: string) => {
@@ -40,8 +39,8 @@ export default function CategoryPage() {
     setSearchParams(next, { replace: true })
   }
   const clearFilters = () => setSearchParams(new URLSearchParams(), { replace: true })
-  const hasActiveFilters = Boolean(query || minPrice !== null || maxPrice !== null || color || size || availability !== 'all')
-  const activeFilterCount = [Boolean(query), minPrice !== null || maxPrice !== null, Boolean(color), Boolean(size), availability !== 'all'].filter(Boolean).length
+  const hasActiveFilters = Boolean(query || minPrice !== null || maxPrice !== null || color || size)
+  const activeFilterCount = [Boolean(query), minPrice !== null || maxPrice !== null, Boolean(color), Boolean(size)].filter(Boolean).length
   const [filtersOpen, setFiltersOpen] = useState(hasActiveFilters)
 
   const categoryProducts = useMemo(() => id === 'all' ? products : products.filter((product) => product.categoryId === id), [id, products])
@@ -60,8 +59,6 @@ export default function CategoryPage() {
         if (score < 0) return false
         if (color && !product.colors.some((item) => item.value === color)) return false
         if (size && !product.sizes.includes(size)) return false
-        if (availability === 'available' && product.outOfStock) return false
-        if (availability === 'out' && !product.outOfStock) return false
         if (minPrice !== null && product.price < minPrice) return false
         if (maxPrice !== null && (product.price === 0 || product.price > maxPrice)) return false
         return true
@@ -72,7 +69,7 @@ export default function CategoryPage() {
     if (sort === 'price-high') filtered.sort((a, b) => b.price - a.price)
     if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating)
     return filtered
-  }, [availability, categoryProducts, color, maxPrice, minPrice, query, size, sort])
+  }, [categoryProducts, color, maxPrice, minPrice, query, size, sort])
 
   useEffect(() => { setShown(PAGE_SIZE) }, [id, searchParams])
 
@@ -109,10 +106,9 @@ export default function CategoryPage() {
       </div>
       <div className="catalog-filter-grid">
         <label className="catalog-filter-field catalog-filter-search"><span>{t('بحث في المنتجات')}</span><div><Search size={17} /><input value={query} onChange={(event) => updateFilter('q', event.target.value)} placeholder={t('ابحث بالاسم أو القسم أو رمز المنتج…')} aria-label={t('بحث في المنتجات')} /></div></label>
-        <label className="catalog-filter-field catalog-filter-price"><span>{t('السعر')}</span><div><input type="number" min="0" inputMode="numeric" value={minPrice ?? ''} onChange={(event) => updateFilter('minPrice', event.target.value)} placeholder={t('من')} aria-label={t('السعر الأدنى')} /><input type="number" min="0" inputMode="numeric" value={maxPrice ?? ''} onChange={(event) => updateFilter('maxPrice', event.target.value)} placeholder={maxCatalogPrice ? formatNumber(maxCatalogPrice) : t('إلى')} aria-label={t('السعر الأعلى')} /></div></label>
-        <label className="catalog-filter-field"><span>{t('اللون')}</span><select value={color} onChange={(event) => updateFilter('color', event.target.value)} aria-label={t('فلترة حسب اللون')}><option value="">{t('كل الألوان')}</option>{colorOptions.map((item) => <option value={item.value} key={item.value}>{t(item.name)}</option>)}</select></label>
+        <label className="catalog-filter-field catalog-filter-price"><span>{t('السعر')}</span><div><input type="number" min="0" inputMode="numeric" value={minPrice ?? ''} onChange={(event) => updateFilter('minPrice', event.target.value)} placeholder={formatPrice(0)} aria-label={t('السعر الأدنى')} /><input type="number" min="0" inputMode="numeric" value={maxPrice ?? ''} onChange={(event) => updateFilter('maxPrice', event.target.value)} placeholder={formatPrice(maxCatalogPrice)} aria-label={t('السعر الأعلى')} /></div></label>
+        <div className="catalog-filter-field catalog-filter-colors"><span>{t('اللون')}</span><div className="catalog-color-swatches" role="group" aria-label={t('فلترة حسب اللون')}>{colorOptions.map((item) => <button type="button" className={`catalog-color-swatch ${color === item.value ? 'active' : ''}`} key={item.value} style={{ background: item.value }} onClick={() => updateFilter('color', color === item.value ? '' : item.value)} aria-label={t(item.name)} aria-pressed={color === item.value} title={t(item.name)} />)}</div></div>
         <label className="catalog-filter-field"><span>{t('المقاس')}</span><select value={size} onChange={(event) => updateFilter('size', event.target.value)} aria-label={t('فلترة حسب المقاس')}><option value="">{t('كل المقاسات')}</option>{sizeOptions.map((item) => <option value={item} key={item}>{t(item)}</option>)}</select></label>
-        <label className="catalog-filter-field"><span>{t('التوفر')}</span><select value={availability} onChange={(event) => updateFilter('availability', event.target.value === 'all' ? '' : event.target.value)} aria-label={t('فلترة حسب التوفر')}><option value="all">{t('الكل')}</option><option value="available">{t('متوفر')}</option><option value="out">{t('نفذ المخزون')}</option></select></label>
       </div>
     </section>}
 

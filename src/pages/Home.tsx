@@ -199,13 +199,12 @@ export default function Home() {
     }
 
     const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return
       dragging = true
       moved = 0
       velocity = 0
       lastX = event.clientX
       lastMove = performance.now()
-      band.classList.add('is-dragging')
-      try { band.setPointerCapture(event.pointerId) } catch { /* Synthetic or already-released pointer. */ }
     }
     const onPointerMove = (event: PointerEvent) => {
       if (!dragging) return
@@ -215,12 +214,23 @@ export default function Home() {
       lastX = event.clientX
       lastMove = now
       moved += Math.abs(dx)
+      if (moved > 6) {
+        band.classList.add('is-dragging')
+        if (!band.hasPointerCapture(event.pointerId)) {
+          try { band.setPointerCapture(event.pointerId) } catch { /* Synthetic or already-released pointer. */ }
+        }
+      }
       offset -= dx / geometry().u
       velocity = -(dx / geometry().u) / dt
     }
-    const endDrag = () => { dragging = false; band.classList.remove('is-dragging') }
+    const endDrag = (event: PointerEvent) => {
+      dragging = false
+      band.classList.remove('is-dragging')
+      if (band.hasPointerCapture(event.pointerId)) band.releasePointerCapture(event.pointerId)
+    }
     const onClickCapture = (event: MouseEvent) => {
       if (moved > 8) { event.preventDefault(); event.stopPropagation() }
+      moved = 0
     }
     band.addEventListener('pointerdown', onPointerDown)
     band.addEventListener('pointermove', onPointerMove)
@@ -334,7 +344,7 @@ export default function Home() {
         <div className="category-reel-band" ref={reelBandRef} role="group" aria-label={t('أقسام المتجر')}>
           {Array.from({ length: 5 }).flatMap((_, copy) => categories.map((category, index) => {
             const duplicate = copy > 0
-            return <Link to={`/category/${category.id}`} className="category-reel-card" key={`${copy}-${category.id}`} data-index={copy * categories.length + index} aria-hidden={duplicate || undefined} tabIndex={duplicate ? -1 : undefined}>
+            return <Link to={`/category/${category.id}`} className="category-reel-card" key={`${copy}-${category.id}`} data-index={copy * categories.length + index} aria-hidden={duplicate || undefined} tabIndex={duplicate ? -1 : undefined} draggable={false}>
               <img src={category.image} alt={duplicate ? '' : t(category.name)} draggable={false} />
               <span className="category-reel-label">{stableCategoryLines(t(category.name)).map((line) => <span className="category-reel-line" key={line}>{line}</span>)}</span>
             </Link>

@@ -14,7 +14,7 @@ export default function DashboardPage() {
     { label: 'الطلبات الجديدة', value: data?.newOrders || 0, note: 'طلبات واتساب التي تحتاج متابعة', icon: ClipboardList, to: '/admin.html/orders' },
   ]
   return <div className="admin-page">
-    <div className="admin-page-heading"><div><h1>صباح الخير، إدارة فرشة</h1><p>كل ما يحتاجه المتجر من المنتجات والأسعار إلى الطلبات والمحتوى.</p></div><Link className="admin-button" to="/admin.html/products/new"><Plus size={17} />إضافة منتج</Link></div>
+    <div className="admin-page-heading"><div><h1>مرحبا إدارة فرشة</h1><p>كل ما يحتاجه المتجر من المنتجات والأسعار إلى الطلبات والمحتوى.</p></div><Link className="admin-button" to="/admin.html/products/new"><Plus size={17} />إضافة منتج</Link></div>
     <section className="admin-metrics" aria-label="ملخص المتجر">{metrics.map((metric) => <Link to={metric.to} className="admin-metric" key={metric.label}><div><span>{metric.label}</span><strong>{metric.value}</strong><small>{metric.note}</small></div><metric.icon size={23} strokeWidth={1.5} /></Link>)}</section>
     <div className="admin-dashboard-grid">
       <section className="admin-panel"><div className="admin-panel-heading"><div><h2>أحدث الطلبات</h2><p>طلبات العملاء المرسلة إلى واتساب</p></div><Link to="/admin.html/orders">عرض الكل <ArrowLeft size={15} /></Link></div>

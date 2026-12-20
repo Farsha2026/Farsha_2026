@@ -32,7 +32,7 @@ function AnalyticsTracker() {
   return null
 }
 
-function Intro() {
+function Intro({ onComplete }: { onComplete: () => void }) {
   const [phase, setPhase] = useState<'show' | 'leaving' | 'done'>('show')
   const [reduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [heroAligned, setHeroAligned] = useState(false)
@@ -68,6 +68,7 @@ function Intro() {
   const completeIntro = () => {
     document.body.style.overflow = ''
     window.dispatchEvent(new Event('farsha:intro-complete'))
+    onComplete()
     setPhase('done')
   }
 
@@ -94,14 +95,14 @@ function Intro() {
 
 function ScrollManager() {
   const location = useLocation()
+  const scrollTarget = (location.state as { scrollTo?: string } | null)?.scrollTo
   useEffect(() => {
-    const target = (location.state as { scrollTo?: string } | null)?.scrollTo
-    if (target) {
-      const timer = setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 120)
+    if (scrollTarget) {
+      const timer = setTimeout(() => document.getElementById(scrollTarget)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 120)
       return () => clearTimeout(timer)
     }
     window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [location.pathname, location.key])
+  }, [location.pathname, scrollTarget])
   return null
 }
 
@@ -207,6 +208,11 @@ export default function App() {
   const { i18n } = useTranslation()
   const { pathname } = useLocation()
   const systemPage = pathname.startsWith('/admin') || pathname === '/login'
+  const [introSeen, setIntroSeen] = useState(() => sessionStorage.getItem('farsha-intro-seen') === '1')
+  const completeIntro = () => {
+    sessionStorage.setItem('farsha-intro-seen', '1')
+    setIntroSeen(true)
+  }
 
   useEffect(() => {
     const language = i18n.resolvedLanguage === 'he' ? 'he' : 'ar'
@@ -235,7 +241,7 @@ export default function App() {
   }, [i18n.resolvedLanguage, pathname])
 
   return <CatalogProvider><StoreProvider>
-    {!systemPage && pathname === '/' && <Intro />}
+    {!systemPage && pathname === '/' && !introSeen && <Intro onComplete={completeIntro} />}
     {!systemPage && <SeoManager />}
     <ScrollManager />
     <ScrollRevealManager />
