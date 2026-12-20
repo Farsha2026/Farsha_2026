@@ -152,7 +152,7 @@ const seoText = (value: string, maxLength = 165) => {
 }
 
 function SeoManager() {
-  const { categories, products } = useCatalog()
+  const { categories, products, version } = useCatalog()
   const { pathname } = useLocation()
   const { t, i18n } = useTranslation()
 
@@ -199,7 +199,7 @@ function SeoManager() {
     }
     setOpenGraph('og:title', title)
     setOpenGraph('og:description', metaDescription)
-  }, [categories, i18n.resolvedLanguage, pathname, products, t])
+  }, [categories, i18n.resolvedLanguage, pathname, products, t, version])
 
   return null
 }

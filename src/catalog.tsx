@@ -9,6 +9,7 @@ type CatalogValue = {
   settings: StoreSettings
   isLoading: boolean
   error: string | null
+  version: number
   refresh: () => void
 }
 
@@ -58,6 +59,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       settings,
       isLoading: query.isLoading,
       error: query.error ? 'تعذر تحميل أحدث بيانات المتجر، تظهر النسخة المحفوظة حالياً.' : null,
+      version: bundleVersion,
       refresh: () => { void query.refetch() },
     }
   }, [categories, products, settings, query.isLoading, query.error, query.refetch, bundleVersion])
