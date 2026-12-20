@@ -327,6 +327,11 @@
 .empty-catalog p { color: var(--color-muted); }
 
 /* Product detail */
+.product-page-loading { min-height: 55vh; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--color-muted); font-size: 14px; }
+.product-page-loading p { margin: 0; }
+.product-page-loading-mark { width: 26px; height: 26px; border: 2px solid oklch(0.325 0 90 / .14); border-top-color: var(--p-taupe); border-radius: 50%; animation: product-page-loading-spin .8s linear infinite; }
+@keyframes product-page-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .product-page-loading-mark { animation: none; } }
 .product-layout { display: grid; gap: 32px; padding-top: 8px; padding-bottom: 60px; }
 .product-gallery { min-width: 0; }
 .product-main-image { position: relative; width: 100%; aspect-ratio: 1 / 1.04; padding: 0; overflow: hidden; border: 0; border-radius: 6px; background: var(--p-bone); color: var(--p-charcoal); }

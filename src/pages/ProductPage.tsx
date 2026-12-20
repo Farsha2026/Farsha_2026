@@ -12,7 +12,7 @@ import NotFound from './NotFound'
 
 export default function ProductPage() {
   const { id } = useParams()
-  const { products, settings } = useCatalog()
+  const { products, settings, isLoading } = useCatalog()
   const product = products.find((item) => item.id === id)
   const store = useStore()
   const { t, i18n } = useTranslation()
@@ -49,6 +49,13 @@ export default function ProductPage() {
     if (!product) return []
     return [...products.filter((item) => item.categoryId === product.categoryId && item.id !== product.id), ...products.filter((item) => item.categoryId !== product.categoryId)].slice(0, 4)
   }, [product, products])
+
+  if (!product && isLoading) return <main className="internal-page product-page container-wide" aria-busy="true">
+    <div className="product-page-loading" role="status">
+      <span className="product-page-loading-mark" aria-hidden="true" />
+      <p>{t('جارٍ تحميل المنتج…')}</p>
+    </div>
+  </main>
 
   if (!product) return <NotFound />
 
