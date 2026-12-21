@@ -428,3 +428,21 @@
 .admin-sortable-row > td { transition: background-color .35s ease; }
 .admin-sortable-row.is-recently-saved > td { background: oklch(.55 .09 75 / .13); }
 .admin-sortable-row.is-recently-saved > td:first-child { box-shadow: inset 3px 0 0 var(--p-taupe); }
+
+.admin-ratings-list { display: grid; gap: 14px; }
+.admin-rating-card { padding: 18px 20px; }
+.admin-rating-top, .admin-rating-bottom { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.admin-rating-stars { display: flex; gap: 3px; color: var(--p-taupe); }
+.admin-rating-product { min-height: 36px; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.admin-rating-comment { margin: 14px 0 18px; padding: 13px 15px; border-radius: 5px; background: var(--admin-bg); line-height: 1.8; white-space: pre-wrap; }
+.admin-rating-no-comment { margin: 10px 0 16px; display: flex; align-items: center; gap: 7px; color: var(--admin-muted); font-size: 12px; }
+.admin-rating-bottom { align-items: center; }
+.admin-rating-bottom time { color: var(--admin-muted); font-size: 11px; }
+.admin-rating-bottom .admin-row-actions { gap: 8px; }
+.admin-status.pending { background: oklch(.7 .12 75 / .15); color: oklch(.45 .1 65); }
+.admin-status.approved { background: oklch(.43 .08 150 / .11); color: oklch(.38 .08 150); }
+.admin-status.rejected { background: oklch(.48 .11 32 / .1); color: oklch(.43 .09 35); }
+@media (max-width: 560px) {
+  .admin-rating-top, .admin-rating-bottom { flex-direction: column; align-items: stretch; }
+  .admin-rating-bottom .admin-row-actions { justify-content: flex-start; }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes } from 'react-router'
 import { Toaster } from 'sonner'
-import { LayoutDashboard, Package, Tags, Percent, ClipboardList, Images, Settings, Store, Menu, X, LogOut, ExternalLink, BarChart3 } from 'lucide-react'
+import { LayoutDashboard, Package, Tags, Percent, ClipboardList, Images, Settings, Store, Menu, X, LogOut, ExternalLink, BarChart3, Star } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import DashboardPage from './DashboardPage'
 import StatsPage from './StatsPage'
@@ -10,6 +10,7 @@ import ProductEditor from './ProductEditor'
 import CategoriesPage from './CategoriesPage'
 import DiscountsPage from './DiscountsPage'
 import OrdersPage from './OrdersPage'
+import RatingsPage from './RatingsPage'
 import ContentPage from './ContentPage'
 import MediaPage from './MediaPage'
 import './Admin.css'
@@ -21,6 +22,7 @@ const navigation = [
   { to: '/admin.html/categories', label: 'الأقسام', icon: Tags },
   { to: '/admin.html/discounts', label: 'التخفيضات', icon: Percent },
   { to: '/admin.html/orders', label: 'الطلبات', icon: ClipboardList },
+  { to: '/admin.html/ratings', label: 'التقييمات', icon: Star },
   { to: '/admin.html/media', label: 'مكتبة الصور', icon: Images },
   { to: '/admin.html/content', label: 'المحتوى والإعدادات', icon: Settings },
 ]
@@ -89,6 +91,7 @@ export default function AdminApp() {
           <Route path="categories" element={<CategoriesPage />} />
           <Route path="discounts" element={<DiscountsPage />} />
           <Route path="orders" element={<OrdersPage />} />
+          <Route path="ratings" element={<RatingsPage />} />
           <Route path="media" element={<MediaPage />} />
           <Route path="content" element={<ContentPage />} />
           <Route path="*" element={<Navigate to="/admin.html" replace />} />

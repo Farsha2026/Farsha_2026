@@ -369,18 +369,32 @@
 .product-rating > span:first-child svg { color: var(--p-taupe); }
 .product-rating i { width: 1px; height: 14px; background: oklch(0.325 0 90 / .2); }
 .product-rating .availability { color: oklch(0.42 0.08 150); }
+.product-rating-toggle { min-height: 40px; margin-top: 3px; padding: 0; border: 0; background: transparent; color: var(--p-charcoal); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.product-rating-form { position: relative; margin-top: 12px; padding: 16px; display: grid; gap: 13px; border: 1px solid oklch(0.325 0 90 / .14); border-radius: 6px; background: var(--p-bone); }
+.product-rating-input { display: flex; gap: 3px; }
+.product-rating-input button { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: oklch(0.325 0 90 / .22); transition: color .15s, transform .15s; }
+.product-rating-input button.active { color: var(--p-taupe); }
+.product-rating-input button:hover { transform: scale(1.08); }
+.product-rating-comment { display: grid; gap: 6px; font-size: 12px; }
+.product-rating-comment textarea { width: 100%; padding: 10px 12px; resize: vertical; border: 1px solid oklch(0.325 0 90 / .18); border-radius: 5px; background: var(--p-ivory); color: var(--p-charcoal); font: inherit; font-size: 14px; }
+.product-rating-form .primary-button { min-height: 46px; justify-content: center; }
+.product-rating-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.product-rating-success, .product-rating-error { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.7; }
+.product-rating-success { color: oklch(0.42 0.08 150); }
+.product-rating-error { color: oklch(0.43 0.09 35); }
 .detail-price { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .detail-price > span { font-size: 13px; }
 .detail-price strong { font-size: 29px; }
 .detail-price del { color: var(--color-muted); font-size: 15px; }
 .detail-price b { padding: 2px 7px; border-radius: 3px; background: oklch(0.48 0.1 35 / .1); color: oklch(0.43 0.09 35); font-size: 12px; }
 .price-note { margin: 2px 0 0; color: var(--color-muted); font-size: 12px; }
-.product-description-fold { margin: 16px 0 4px; border-top: 1px solid oklch(0.325 0 90 / .14); border-bottom: 1px solid oklch(0.325 0 90 / .14); }
+.product-description-fold { margin: 18px 0 12px; border-top: 1px solid oklch(0.325 0 90 / .14); border-bottom: 1px solid oklch(0.325 0 90 / .14); }
 .product-description-fold summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 14px; list-style: none; cursor: pointer; font-size: 14px; font-weight: 500; }
 .product-description-fold summary::-webkit-details-marker { display: none; }
 .product-description-fold summary svg { transition: transform .2s ease; }
 .product-description-fold[open] summary svg { transform: rotate(45deg); }
 .product-description-fold p { margin: 0 0 18px; color: var(--color-muted); font-size: 14px; line-height: 1.9; }
+.product-description-fold + .option-group { margin-top: 18px; }
 .option-group { margin: 0; padding: 20px 0; border: 0; border-top: 1px solid oklch(0.325 0 90 / .14); }
 .option-group legend { padding: 0; font-size: 14px; }
 .option-group legend strong { font-weight: 500; }
@@ -412,10 +426,22 @@
 .product-accordions dl { margin: 0; }
 .product-accordions dt { margin-top: 10px; color: var(--p-charcoal); font-weight: 500; }
 .product-accordions dd { margin: 2px 0 0; }
+.product-review-list { margin-top: 30px; border-top: 1px solid oklch(0.325 0 90 / .18); }
+.product-review-list h2 { margin: 20px 0 4px; font-size: 20px; font-weight: 500; }
+.product-review-item { padding: 16px 0; border-bottom: 1px solid oklch(0.325 0 90 / .12); }
+.product-review-item > div { display: flex; gap: 2px; color: var(--p-taupe); }
+.product-review-item p { margin: 8px 0 0; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
 .related-products { padding-top: 46px; padding-bottom: 68px; border-top: 1px solid oklch(0.325 0 90 / .14); }
-.lightbox { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: oklch(0.13 0.005 80 / .96); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.lightbox { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; overflow: hidden; background: oklch(0.13 0.005 80 / .96); touch-action: none; user-select: none; -webkit-user-select: none; }
 .lightbox img { -webkit-user-drag: none; }
-.lightbox > img { max-width: calc(100vw - 32px); max-height: 82dvh; object-fit: contain; }
+.lightbox > img { max-width: calc(100vw - 32px); max-height: 82dvh; object-fit: contain; transform-origin: center; transition: transform .12s ease-out; will-change: transform; }
+.lightbox > img.is-zoomed { cursor: grab; }
+.lightbox > img.is-zoomed:active { cursor: grabbing; }
+.lightbox-zoom-controls { position: absolute; z-index: 4; top: max(12px, env(safe-area-inset-top)); left: 50%; padding: 5px; display: flex; gap: 5px; border: 1px solid oklch(1 0 0 / .2); border-radius: 7px; background: oklch(0.1 0 0 / .55); transform: translateX(-50%); backdrop-filter: blur(8px); }
+.lightbox-zoom-controls button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 4px; background: transparent; color: white; }
+.lightbox-zoom-controls button:hover:not(:disabled) { background: oklch(1 0 0 / .12); }
+.lightbox-zoom-controls button:disabled { opacity: .3; }
+@media (prefers-reduced-motion: reduce) { .lightbox > img { transition: none; } }
 .lightbox-close { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid oklch(1 0 0 / .25); border-radius: 50%; background: transparent; color: white; }
 .lightbox-arrow { position: absolute; z-index: 2; top: 50%; width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid oklch(1 0 0 / .25); border-radius: 50%; background: oklch(0.1 0 0 / .3); color: white; transform: translateY(-50%); }
 .lightbox-arrow.next { right: 10px; }

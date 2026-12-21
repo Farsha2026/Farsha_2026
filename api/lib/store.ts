@@ -3,6 +3,7 @@ import path from 'node:path'
 import { getStore } from '@netlify/blobs'
 import type { CategoryRow, DiscountRow, OrderRequestRow, ProductRow, User } from '@db/schema'
 import type { ProductSizeVariant, StoreSettings } from '@contracts/catalog-seed'
+import type { RatingRow } from '@contracts/ratings'
 import seedData from '../seed/store-seed.json'
 
 export type FileRow = { key: string; ownerId: number; name: string; size: number; createdAt: Date }
@@ -29,6 +30,7 @@ export type Collections = {
   users: User
   sessions: SessionRow
   analytics: AnalyticsDayRow
+  ratings: RatingRow
 }
 
 export type CollectionName = keyof Collections
