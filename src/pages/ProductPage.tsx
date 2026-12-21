@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Heart, Maximize2, Minus, Plus, RotateCcw, Ruler, Share2, ShieldCheck, ShoppingBag, Star, Truck, X } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -22,9 +22,36 @@ export default function ProductPage() {
   const [size, setSize] = useState('')
   const [qty, setQty] = useState(1)
   const [lightbox, setLightbox] = useState(false)
+  const swipeStart = useRef<{ x: number; y: number; pointerId: number } | null>(null)
+  const swipeHandled = useRef(false)
+  const galleryLength = product?.gallery.length || 1
+
+  const onSwipeStart = (event: ReactPointerEvent<HTMLElement>) => {
+    swipeHandled.current = false
+    if (event.pointerType === 'mouse') { swipeStart.current = null; return }
+    swipeStart.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId }
+  }
+  const onSwipeMove = (event: ReactPointerEvent<HTMLElement>) => {
+    const start = swipeStart.current
+    if (!start || start.pointerId !== event.pointerId) return
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { swipeStart.current = null; return }
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return
+    swipeHandled.current = true
+    setImage((current) => dx < 0 ? (current + 1) % galleryLength : (current - 1 + galleryLength) % galleryLength)
+    swipeStart.current = null
+  }
+  const onSwipeEnd = () => { swipeStart.current = null }
+  const consumeSwipeClick = (event: ReactMouseEvent<HTMLElement>) => {
+    if (!swipeHandled.current) return
+    event.preventDefault()
+    event.stopPropagation()
+    swipeHandled.current = false
+  }
 
   useEffect(() => {
-    setImage(0); setQty(1); setLightbox(false)
+    setImage(0); setQty(1); setLightbox(false); swipeStart.current = null; swipeHandled.current = false
     if (product) { setColor(product.colors[0].name); setSize(product.sizes[0]) }
   }, [id, product?.id])
 
@@ -82,12 +109,13 @@ export default function ProductPage() {
       <nav className="breadcrumbs" aria-label={t('مسار الصفحة')}><Link to="/">{t('الرئيسية')}</Link><ChevronLeft size={14} /><Link to={`/category/${product.categoryId}`}>{t(product.category)}</Link><ChevronLeft size={14} /><span>{name}</span></nav>
       <div className="product-layout">
         <section className="product-gallery" aria-label={t('صور المنتج')}>
-          <button className="product-main-image" onClick={() => setLightbox(true)} aria-label={t('تكبير صورة المنتج')}>
-            <img src={product.gallery[image]} alt={`${name} — ${t('عرض الصورة {{number}}', { number: formatNumber(image + 1) })}`} />
+          <button className="product-main-image" onClick={() => setLightbox(true)} onClickCapture={consumeSwipeClick} onPointerDown={onSwipeStart} onPointerMove={onSwipeMove} onPointerUp={onSwipeEnd} onPointerCancel={onSwipeEnd} aria-label={t('تكبير صورة المنتج')}>
+            <img src={product.gallery[image]} alt={`${name} — ${t('عرض الصورة {{number}}', { number: formatNumber(image + 1) })}`} draggable={false} />
             <span><Maximize2 size={17} />{t('تكبير الصورة')}</span>
+            {product.gallery.length > 1 && <i className="product-image-count">{formatNumber(image + 1)} / {formatNumber(product.gallery.length)}</i>}
             {product.badge && <b>{t(product.badge)}</b>}
           </button>
-          <div className="product-thumbnails">{product.gallery.map((src, index) => <button key={src} className={image === index ? 'active' : ''} onClick={() => setImage(index)} aria-label={t('عرض الصورة {{number}}', { number: formatNumber(index + 1) })} aria-current={image === index ? 'true' : undefined}><img src={src} alt="" /></button>)}</div>
+          <div className="product-thumbnails">{product.gallery.map((src, index) => <button key={src} className={image === index ? 'active' : ''} onClick={() => setImage(index)} aria-label={t('عرض الصورة {{number}}', { number: formatNumber(index + 1) })} aria-current={image === index ? 'true' : undefined}><img src={src} alt="" draggable={false} /></button>)}</div>
         </section>
 
         <section className="product-details" aria-labelledby="product-title">
@@ -96,7 +124,10 @@ export default function ProductPage() {
           <div className="product-rating"><span><Star size={15} fill="currentColor" />{formatNumber(product.rating)}</span><span>({formatNumber(product.reviews)} {t('تقييماً')})</span><i /><span className="availability"><Check size={14} />{t('متاح للتفصيل')}</span></div>
           <div className="detail-price">{currentPrice > 0 && product.pricePrefix && <span>{t(product.pricePrefix)}</span>}<strong>{formatStorePrice(currentPrice)}</strong>{currentPrice > 0 && currentOldPrice && <><del>{formatPrice(currentOldPrice)}</del><b>{t('خصم {{discount}}٪', { discount: formatNumber(discount) })}</b></>}</div>
           <p className="price-note">{t(currentPrice > 0 ? 'السعر المبدئي للخامة والمقاس المختارين، ويُؤكد قبل التنفيذ.' : 'السعر يُحدَّد عند التواصل حسب المقاس والخامة المختارة.')}</p>
-          <p className="product-description">{t(product.description)}</p>
+          <details className="product-description-fold" key={product.id}>
+            <summary>{t('وصف المنتج')} <Plus size={18} /></summary>
+            <p>{t(product.description)}</p>
+          </details>
 
           {!product.hideColorOption && <fieldset className="option-group product-color-option"><legend>{t('اللون:')} <strong>{t(color)}</strong></legend><div className="color-options">{product.colors.map((item) => <button key={item.name} className={color === item.name ? 'active' : ''} onClick={() => setColor(item.name)} aria-label={t('اللون {{color}}', { color: t(item.name) })} aria-pressed={color === item.name}><span style={{ backgroundColor: item.value }} />{t(item.name)}{color === item.name && <Check size={14} />}</button>)}</div></fieldset>}
           <fieldset className="option-group"><legend>{t('المقاس')}</legend><div className="size-options">{product.sizes.map((item) => <button key={item} className={size === item ? 'active' : ''} onClick={() => setSize(item)} aria-pressed={size === item}><span>{t(item)}</span></button>)}</div>{hasSpecifications && <button type="button" className="size-help" onClick={() => document.getElementById('dimensions')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><Ruler size={15} />{t('دليل المقاسات والتفاصيل')}</button>}</fieldset>
@@ -121,10 +152,10 @@ export default function ProductPage() {
 
     <section className="related-products container-wide" aria-labelledby="related-title"><div className="section-heading"><h2 id="related-title">{t('قد يعجبك أيضاً')}</h2><div className="heading-ornament"><span /><i /><span /></div></div><div className="products-grid">{related.map((item) => <ProductCard key={item.id} product={item} />)}</div></section>
 
-    {lightbox && <div className="lightbox" role="dialog" aria-modal="true" aria-label={t('عارض صور المنتج')} onClick={() => setLightbox(false)}>
+    {lightbox && <div className="lightbox" role="dialog" aria-modal="true" aria-label={t('عارض صور المنتج')} onClick={() => setLightbox(false)} onClickCapture={consumeSwipeClick} onPointerDown={onSwipeStart} onPointerMove={onSwipeMove} onPointerUp={onSwipeEnd} onPointerCancel={onSwipeEnd}>
       <button className="lightbox-close" onClick={() => setLightbox(false)} aria-label={t('إغلاق الصورة')} data-autofocus><X size={25} /></button>
       <button className="lightbox-arrow next" onClick={(event) => { event.stopPropagation(); setImage((image + 1) % product.gallery.length) }} aria-label={t('الصورة التالية')}><ChevronRight size={28} /></button>
-      <img src={product.gallery[image]} alt={name} onClick={(event) => event.stopPropagation()} />
+      <img src={product.gallery[image]} alt={name} draggable={false} onClick={(event) => event.stopPropagation()} />
       <button className="lightbox-arrow prev" onClick={(event) => { event.stopPropagation(); setImage((image - 1 + product.gallery.length) % product.gallery.length) }} aria-label={t('الصورة السابقة')}><ChevronLeft size={28} /></button>
       <div className="lightbox-count">{formatNumber(image + 1)} / {formatNumber(product.gallery.length)}</div>
     </div>}
