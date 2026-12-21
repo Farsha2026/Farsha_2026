@@ -424,3 +424,7 @@
   .admin-content-tabs > button { min-height: 68px; padding: 10px; gap: 8px; }
   .admin-content-tabs small { font-size: 10px; }
 }
+
+.admin-sortable-row > td { transition: background-color .35s ease; }
+.admin-sortable-row.is-recently-saved > td { background: oklch(.55 .09 75 / .13); }
+.admin-sortable-row.is-recently-saved > td:first-child { box-shadow: inset 3px 0 0 var(--p-taupe); }
